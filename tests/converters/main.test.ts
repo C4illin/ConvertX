@@ -24,6 +24,7 @@ const {
   getPossibleTargets,
   handleConvert,
   mainConverter,
+  outputFileName,
   parseFileName,
 } = await import("../../src/converters/main");
 
@@ -207,6 +208,20 @@ describe("converter registry", () => {
     expect(srtTargets).not.toContain("png");
     expect(srtTargets).not.toContain("mp3");
     expect(srtTargets).not.toContain("mp4");
+  });
+});
+
+describe("outputFileName", () => {
+  test("swaps the extension for the target's", () => {
+    expect(outputFileName("report.docx", "pdf")).toBe("report.pdf");
+    expect(outputFileName("photo.backup.png", "jpeg")).toBe("photo.backup.jpg");
+    expect(outputFileName("README", "pdf")).toBe("README.pdf");
+  });
+
+  test("handles extensions with regex characters", () => {
+    expect(outputFileName("scan.[", "png")).toBe("scan.png");
+    expect(outputFileName("notes.$x", "pdf")).toBe("notes.pdf");
+    expect(outputFileName("main.c++", "txt")).toBe("main.txt");
   });
 });
 
