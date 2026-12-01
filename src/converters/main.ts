@@ -5,7 +5,11 @@ import { Cookie } from "elysia";
 
 import db from "../db/db";
 import { MAX_CONVERT_PROCESS } from "../helpers/env";
-import { normalizeFiletype, normalizeOutputFiletype } from "../helpers/normalizeFiletype";
+import {
+  normalizeFiletype,
+  normalizeOutputFiletype,
+  splitFileName,
+} from "../helpers/normalizeFiletype";
 import { convert as convertassimp, properties as propertiesassimp } from "./assimp";
 import { convert as convertCalibre, properties as propertiesCalibre } from "./calibre";
 import { convert as convertDasel, properties as propertiesDasel } from "./dasel";
@@ -165,14 +169,9 @@ function chunks<T>(arr: T[], size: number): T[][] {
 
 /** The name a converted file gets: the input's name, with the target's extension. */
 export function outputFileName(fileName: string, convertTo: string): string {
-  const fileTypeOrig = fileName.includes(".") ? (fileName.split(".").pop() ?? "") : "";
+  const { filetype, stem } = parseFileName(fileName);
   const newFileExt = normalizeOutputFiletype(convertTo);
-  if (fileTypeOrig === "") {
-    return `${fileName}.${newFileExt}`;
-  }
-  // The extension is everything after the last dot, so it can be sliced off. A RegExp built from
-  // it would break on names such as `scan.[` or `notes.$x`.
-  return `${fileName.slice(0, -fileTypeOrig.length)}${newFileExt}`;
+  return filetype === "" ? `${fileName}.${newFileExt}` : `${stem}.${newFileExt}`;
 }
 
 export async function handleConvert(
@@ -191,7 +190,7 @@ export async function handleConvert(
     const toProcess: Promise<string>[] = [];
     for (const fileName of chunk) {
       const filePath = `${userUploadsDir}${fileName}`;
-      const fileTypeOrig = fileName.includes(".") ? (fileName.split(".").pop() ?? "") : "";
+      const { filetype: fileTypeOrig } = parseFileName(fileName);
       const fileType = normalizeFiletype(fileTypeOrig);
       const newFileName = outputFileName(fileName, convertTo);
       const targetPath = `${userOutputDir}${newFileName}`;
@@ -262,7 +261,9 @@ async function mainConverter(
       for (const key in converterObj.properties.from) {
         if (
           converterObj?.properties?.from[key]?.includes(fileType) &&
-          converterObj?.properties?.to[key]?.includes(convertTo)
+          converterObj?.properties?.to[key]?.some(
+            (target) => normalizeFiletype(target) === convertTo,
+          )
         ) {
           converterFunc = converterObj.converter;
           converterName = name;
@@ -318,7 +319,13 @@ for (const converterName in properties) {
     for (const ext of fromList) {
       if (!possibleTargets[ext]) possibleTargets[ext] = {};
 
-      possibleTargets[ext][converterName] = [...toList];
+      if (!possibleTargets[ext][converterName]) {
+        possibleTargets[ext][converterName] = [...toList];
+      } else {
+        possibleTargets[ext][converterName] = [
+          ...new Set([...possibleTargets[ext][converterName], ...toList]),
+        ];
+      }
     }
   }
 }
@@ -345,6 +352,13 @@ for (const converterName in properties) {
 }
 possibleInputs.sort();
 
+/**
+ * Splits a file name into filetype and stem using the registered input extensions, so compound
+ * formats like "nii.gz" resolve to "nii.gz" instead of just "gz".
+ */
+export const parseFileName = (fileName: string): { filetype: string; stem: string } =>
+  splitFileName(fileName, possibleInputs);
+
 const allTargets: Record<string, string[]> = {};
 
 for (const converterName in properties) {
@@ -352,16 +366,13 @@ for (const converterName in properties) {
 
   if (!converterProperties) continue;
 
+  const targets = new Set<string>();
   for (const key in converterProperties.to) {
-    if (allTargets[converterName]) {
-      allTargets[converterName] = [
-        ...allTargets[converterName],
-        ...(converterProperties.to[key] || []),
-      ];
-    } else {
-      allTargets[converterName] = [...(converterProperties.to[key] || [])];
+    for (const ext of converterProperties.to[key] || []) {
+      targets.add(ext);
     }
   }
+  allTargets[converterName] = Array.from(targets);
 }
 
 export const getTargetsForConverter = (converter: string): string[] => {
@@ -378,16 +389,13 @@ for (const converterName in properties) {
 
   if (!converterProperties) continue;
 
+  const inputs = new Set<string>();
   for (const key in converterProperties.from) {
-    if (allInputs[converterName]) {
-      allInputs[converterName] = [
-        ...allInputs[converterName],
-        ...(converterProperties.from[key] || []),
-      ];
-    } else {
-      allInputs[converterName] = converterProperties.from[key] || [];
+    for (const ext of converterProperties.from[key] || []) {
+      inputs.add(ext);
     }
   }
+  allInputs[converterName] = Array.from(inputs);
 }
 
 export const getAllInputs = (converter: string) => {
