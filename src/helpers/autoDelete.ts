@@ -72,8 +72,8 @@ export function deleteExpiredJobs({
  * schedule. Returns undefined when the retention window is disabled.
  *
  * With a cron expression the cleanup runs on that schedule, otherwise on a fixed interval of
- * retentionHours. The retention window itself is the same in both modes, so switching to a cron
- * expression changes when the cleanup runs, not which jobs it deletes.
+ * retentionHours, which is also the age after which a job is deleted. A sparse cron only moves when
+ * the checks happen, so expired jobs can survive until the next scheduled run.
  *
  * An unusable cron expression is reported and the fixed interval is used instead, because a typo in
  * an optional setting must not stop the server from starting.
@@ -89,7 +89,12 @@ export function startAutoDelete(options: AutoDeleteOptions): AutoDeleteHandle | 
     return undefined;
   }
 
+  let stopped = false;
+
   const run = () => {
+    if (stopped) {
+      return;
+    }
     deleteExpiredJobs(options);
   };
 
@@ -106,14 +111,34 @@ export function startAutoDelete(options: AutoDeleteOptions): AutoDeleteHandle | 
 
     if (job) {
       run();
-      return { stop: () => job.stop() };
+      return {
+        stop: () => {
+          stopped = true;
+          job.stop();
+        },
+      };
     }
   }
 
-  const timer = (options.intervalScheduler ?? scheduleWithInterval)(
-    retentionHours * MILLISECONDS_PER_HOUR,
-    run,
-  );
+  // The interval scheduler fires once per arm, so each run arms the next one.
+  let timer: { cancel: () => void } | undefined;
+  const intervalMs = retentionHours * MILLISECONDS_PER_HOUR;
+  const scheduleNext = () => {
+    timer = (options.intervalScheduler ?? scheduleWithInterval)(intervalMs, () => {
+      if (stopped) {
+        return;
+      }
+      deleteExpiredJobs(options);
+      scheduleNext();
+    });
+  };
+  scheduleNext();
   run();
-  return { stop: () => timer.cancel() };
+
+  return {
+    stop: () => {
+      stopped = true;
+      timer?.cancel();
+    },
+  };
 }

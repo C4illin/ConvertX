@@ -123,29 +123,33 @@ type ScheduledCall = { kind: "cron"; expression: string } | { kind: "interval"; 
 
 function captureSchedulers(): {
   calls: ScheduledCall[];
+  /** Number of tasks registered so far, including the ones re-armed after each run. */
+  armed: () => number;
   fire: () => void;
   stop: () => number;
   cronScheduler: CronScheduler;
   intervalScheduler: IntervalScheduler;
 } {
   const calls: ScheduledCall[] = [];
-  let task: (() => void) | undefined;
+  const tasks: (() => void)[] = [];
   let stops = 0;
 
   const cronScheduler: CronScheduler = (expression, scheduledTask) => {
     calls.push({ kind: "cron", expression });
-    task = scheduledTask;
+    tasks.push(scheduledTask);
     return { stop: () => (stops += 1) };
   };
   const intervalScheduler: IntervalScheduler = (delayMs, scheduledTask) => {
     calls.push({ kind: "interval", delayMs });
-    task = scheduledTask;
+    tasks.push(scheduledTask);
     return { cancel: () => (stops += 1) };
   };
 
   return {
     calls,
-    fire: () => task?.(),
+    armed: () => tasks.length,
+    // the last registered task is the one the scheduler is currently waiting on
+    fire: () => tasks.at(-1)?.(),
     stop: () => stops,
     cronScheduler,
     intervalScheduler,
@@ -181,6 +185,35 @@ describe("startAutoDelete", () => {
     });
 
     expect(scheduler.calls).toEqual([{ kind: "interval", delayMs: 24 * ONE_HOUR_MS }]);
+  });
+
+  test("arms the next interval run after each cleanup", () => {
+    const scheduler = captureSchedulers();
+    const handle = startAutoDelete({
+      ...baseOptions(),
+      retentionHours: 24,
+      cron: undefined,
+      cronScheduler: scheduler.cronScheduler,
+      intervalScheduler: scheduler.intervalScheduler,
+    });
+
+    // one task is waiting after start, and each run arms exactly one more
+    expect(scheduler.armed()).toBe(1);
+    insertJob(1, 25 * ONE_HOUR_MS);
+    scheduler.fire();
+    expect(scheduler.armed()).toBe(2);
+    expect(db.query("SELECT COUNT(*) AS count FROM jobs").get()).toEqual({ count: 0 });
+
+    insertJob(2, 25 * ONE_HOUR_MS);
+    scheduler.fire();
+    expect(scheduler.armed()).toBe(3);
+    expect(db.query("SELECT COUNT(*) AS count FROM jobs").get()).toEqual({ count: 0 });
+
+    handle?.stop();
+    insertJob(3, 25 * ONE_HOUR_MS);
+    scheduler.fire();
+    expect(scheduler.armed()).toBe(3);
+    expect(db.query("SELECT id FROM jobs").all()).toEqual([{ id: 3 }]);
   });
 
   test("runs one cleanup immediately so the first pass does not wait for the schedule", () => {
@@ -254,9 +287,13 @@ describe("startAutoDelete", () => {
       intervalScheduler: captureSchedulers().intervalScheduler,
     });
 
-    expect(handle).toBeDefined();
-    expect(db.query("SELECT COUNT(*) AS count FROM jobs").get()).toEqual({ count: 0 });
-    handle?.stop();
+    try {
+      expect(handle).toBeDefined();
+      expect(db.query("SELECT COUNT(*) AS count FROM jobs").get()).toEqual({ count: 0 });
+    } finally {
+      // a failed assertion must not leave the real job scheduled for later test files
+      handle?.stop();
+    }
   });
 
   test("falls back to the interval when the real Bun.cron rejects the expression", () => {
