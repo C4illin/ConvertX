@@ -27,6 +27,7 @@ import { convert as convertLibjxl, properties as propertiesLibjxl } from "./libj
 import { convert as convertLibreOffice, properties as propertiesLibreOffice } from "./libreoffice";
 import { convert as convertMarkitdown, properties as propertiesMarkitdown } from "./markitdown";
 import { convert as convertMsgconvert, properties as propertiesMsgconvert } from "./msgconvert";
+import { convert as convertOnlyoffice, properties as propertiesOnlyoffice } from "./onlyoffice";
 import { convert as convertPandoc, properties as propertiesPandoc } from "./pandoc";
 import { convert as convertPdftops, properties as propertiesPdftops } from "./pdftops";
 import { convert as convertPotrace, properties as propertiesPotrace } from "./potrace";
@@ -107,6 +108,10 @@ const properties: Record<
   libreoffice: {
     properties: propertiesLibreOffice,
     converter: convertLibreOffice,
+  },
+  onlyoffice: {
+    properties: propertiesOnlyoffice,
+    converter: convertOnlyoffice,
   },
   pandoc: {
     properties: propertiesPandoc,

@@ -52,6 +52,7 @@ RUN apt-get update && apt-get install -y \
   texlive-latex-extra \
   texlive-latex-recommended \
   texlive-xetex \
+  xz-utils \
   python3 \
   python3-pip \
   pipx \
@@ -77,6 +78,16 @@ RUN ARCH=$(uname -m) && \
   mv /tmp/vtracer /usr/local/bin/vtracer && \
   chmod +x /usr/local/bin/vtracer && \
   rm /tmp/vtracer.tar.gz
+
+# Install the ONLYOFFICE converter (x2t), which ships inside DocumentBuilder.
+# docbuilder is only run once here, to build the font cache x2t needs for PDF.
+RUN ARCH=$(uname -m) && \
+  curl -L -o /tmp/onlyoffice.tar.xz "https://github.com/ONLYOFFICE/DocumentBuilder/releases/download/v10.0.0/onlyoffice-documentbuilder-linux-${ARCH}.tar.xz" && \
+  tar -xJf /tmp/onlyoffice.tar.xz -C / opt/onlyoffice/documentbuilder && \
+  ln -s /opt/onlyoffice/documentbuilder/x2t /usr/local/bin/x2t && \
+  touch /tmp/empty.docbuilder && \
+  /opt/onlyoffice/documentbuilder/docbuilder --check-fonts /tmp/empty.docbuilder && \
+  rm /tmp/onlyoffice.tar.xz /tmp/empty.docbuilder
 
 COPY --from=base /app/public/ /app/public/
 COPY --from=base /app/dist/convertx /app/convertx
