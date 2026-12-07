@@ -38,9 +38,15 @@ test("does not offer formats x2t cannot write", () => {
 });
 
 test("keeps each category's targets within the same kind of document", () => {
-  expect(properties.to.document).not.toContain("xlsx");
-  expect(properties.to.spreadsheet).not.toContain("docx");
-  expect(properties.to.presentation).not.toContain("xlsx");
+  const categories = Object.entries(properties.to);
+
+  for (const [name, targets] of categories) {
+    for (const [otherName, otherTargets] of categories) {
+      if (name === otherName) continue;
+      // PDF is the only format every kind of document can be exported to
+      expect(targets.filter((t) => otherTargets.includes(t))).toEqual(["pdf"]);
+    }
+  }
 });
 
 test("is offered for presentations, which no other office converter reads", () => {
@@ -49,9 +55,16 @@ test("is offered for presentations, which no other office converter reads", () =
 });
 
 test("is offered next to LibreOffice for Word and Excel files", () => {
-  const docx = getPossibleTargets("docx");
-  expect(Object.keys(docx)).toContain("libreoffice");
-  expect(docx.onlyoffice).toEqual(properties.to.document);
+  for (const [ext, targets] of [
+    ["docx", properties.to.document],
+    ["xlsx", properties.to.spreadsheet],
+  ] as const) {
+    const converters = getPossibleTargets(ext);
+    expect(converters.onlyoffice).toEqual(targets);
 
-  expect(getPossibleTargets("xlsx").onlyoffice).toEqual(properties.to.spreadsheet);
+    // LibreOffice comes first, so it stays the default converter for these
+    const order = Object.keys(converters);
+    expect(order.indexOf("libreoffice")).toBeGreaterThanOrEqual(0);
+    expect(order.indexOf("libreoffice")).toBeLessThan(order.indexOf("onlyoffice"));
+  }
 });
