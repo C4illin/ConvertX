@@ -125,6 +125,7 @@ describe("converter registry", () => {
       "libreoffice",
       "markitDown",
       "msgconvert",
+      "onlyoffice",
       "pandoc",
       "pdftops",
       "potrace",
