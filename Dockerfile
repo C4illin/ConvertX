@@ -82,7 +82,7 @@ RUN ARCH=$(uname -m) && \
 # carries next to itself on first use, so that is done here, as root: with PUID
 # set, /usr/local/bin is not writable when it runs.
 # renovate: datasource=github-releases depName=Ryujiyasu/oxi versioning=regex:^(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)(?:-static\.(?<build>\d+))?$ extractVersion=^oxidocs-v(?<version>.+)$
-ARG OXIDOCS_VERSION=0.9.0-static.6
+ARG OXIDOCS_VERSION=0.9.0-static.8
 RUN ARCH=$(uname -m) && \
   if [ "$ARCH" = "aarch64" ]; then \
   OXIDOCS_ASSET="oxidocs-aarch64-unknown-linux-musl"; \
