@@ -167,6 +167,13 @@ function chunks<T>(arr: T[], size: number): T[][] {
   );
 }
 
+/** The name a converted file gets: the input's name, with the target's extension. */
+export function outputFileName(fileName: string, convertTo: string): string {
+  const { filetype, stem } = parseFileName(fileName);
+  const newFileExt = normalizeOutputFiletype(convertTo);
+  return filetype === "" ? `${fileName}.${newFileExt}` : `${stem}.${newFileExt}`;
+}
+
 export async function handleConvert(
   fileNames: string[],
   userUploadsDir: string,
@@ -183,11 +190,9 @@ export async function handleConvert(
     const toProcess: Promise<string>[] = [];
     for (const fileName of chunk) {
       const filePath = `${userUploadsDir}${fileName}`;
-      const { filetype: fileTypeOrig, stem: fileStem } = parseFileName(fileName);
+      const { filetype: fileTypeOrig } = parseFileName(fileName);
       const fileType = normalizeFiletype(fileTypeOrig);
-      const newFileExt = normalizeOutputFiletype(convertTo);
-      const newFileName =
-        fileTypeOrig === "" ? `${fileName}.${newFileExt}` : `${fileStem}.${newFileExt}`;
+      const newFileName = outputFileName(fileName, convertTo);
       const targetPath = `${userOutputDir}${newFileName}`;
       toProcess.push(
         new Promise((resolve, reject) => {
