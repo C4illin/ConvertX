@@ -28,22 +28,31 @@ describe("convert", () => {
     expect(result).toBe("Done");
   });
 
-  test.each(["pdf", "latex"])("should use the xelatex pdf engine for %s", async (convertTo) => {
-    const { execFile, calls } = createMockExecFile();
+  test.each([
+    ["markdown", "pdf", "markdown+tex_math_single_backslash"],
+    ["markdown", "latex", "markdown"],
+    ["docx", "pdf", "docx"],
+  ])(
+    "should use the xelatex pdf engine and the expected reader for %s to %s",
+    async (fileType, convertTo, reader) => {
+      const { execFile, calls } = createMockExecFile();
+      const input = `input.${fileType}`;
+      const output = `output.${convertTo}`;
 
-    await convert("input.md", "markdown", convertTo, `output.${convertTo}`, undefined, execFile);
+      await convert(input, fileType, convertTo, output, undefined, execFile);
 
-    expect(calls[0]?.args).toEqual([
-      "--pdf-engine=xelatex",
-      "input.md",
-      "-f",
-      "markdown",
-      "-t",
-      convertTo,
-      "-o",
-      `output.${convertTo}`,
-    ]);
-  });
+      expect(calls[0]?.args).toEqual([
+        "--pdf-engine=xelatex",
+        input,
+        "-f",
+        reader,
+        "-t",
+        convertTo,
+        "-o",
+        output,
+      ]);
+    },
+  );
 
   test("should not set a pdf engine for other targets", async () => {
     const { execFile, calls } = createMockExecFile();
