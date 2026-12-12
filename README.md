@@ -87,6 +87,10 @@ Ensure `PUID` and `PGID` match your host user (`id -u` and `id -g`) to avoid per
 
 Then visit `http://localhost:3000` in your browser and create your account. Don't leave it unconfigured and open, as anyone can register the first account.
 
+You can also deploy it on your own server with [Appdonia](https://appdonia.com):
+
+[![Deploy on Appdonia](https://appdonia.com/images/badges/deploy-on-appdonia.svg)](https://appdonia.com/self-host/convertx)
+
 ### Environment variables
 
 All are optional, JWT_SECRET is recommended to be set.
