@@ -235,15 +235,18 @@ export const history = new Elysia().use(userService).get(
                                 </span>
 
                                 <span
-                                  class={`ml-2 w-3/12 truncate ${
-                                    ["Failed, check logs", "File type not supported"].includes(
-                                      file.status,
-                                    )
-                                      ? "text-red-400"
-                                      : file.status === "Done"
-                                        ? "text-green-400"
-                                        : "text-neutral-500"
-                                  }`}
+                                  class={`
+                                    ml-2 w-3/12 truncate
+                                    ${
+                                      ["Failed, check logs", "File type not supported"].includes(
+                                        file.status,
+                                      )
+                                        ? "text-red-400"
+                                        : file.status === "Done"
+                                          ? "text-green-400"
+                                          : "text-neutral-500"
+                                    }
+                                  `}
                                   safe
                                 >
                                   {file.status}
