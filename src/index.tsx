@@ -8,6 +8,7 @@ import db from "./db/db";
 import { Jobs } from "./db/types";
 import { createEdenClient, type EdenAppClient } from "./eden";
 import { AUTO_DELETE_EVERY_N_HOURS, WEBROOT } from "./helpers/env";
+import { outputDir, uploadsDir } from "./helpers/paths";
 import "./helpers/printVersions";
 import { scheduleDelayed, ScheduledTask } from "./helpers/scheduleDelayed";
 import { chooseConverter } from "./pages/chooseConverter";
@@ -22,9 +23,6 @@ import { results } from "./pages/results";
 import { root } from "./pages/root";
 import { upload } from "./pages/upload";
 import { user } from "./pages/user";
-
-export const uploadsDir = "./data/uploads/";
-export const outputDir = "./data/output/";
 
 // Re-export the composed app type so consumers can use @elysiajs/eden for type-safe clients.
 export type { App } from "./eden";
