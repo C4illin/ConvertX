@@ -1,15 +1,12 @@
-import { rmSync } from "node:fs";
-
 import { html } from "@elysiajs/html";
 import { staticPlugin } from "@elysiajs/static";
 import { Elysia } from "elysia";
 
 import db from "./db/db";
-import { Jobs } from "./db/types";
 import { createEdenClient, type EdenAppClient } from "./eden";
-import { AUTO_DELETE_EVERY_N_HOURS, WEBROOT } from "./helpers/env";
+import { type AutoDeleteHandle, startAutoDelete } from "./helpers/autoDelete";
+import { AUTO_DELETE_CRON, AUTO_DELETE_EVERY_N_HOURS, WEBROOT } from "./helpers/env";
 import "./helpers/printVersions";
-import { scheduleDelayed, ScheduledTask } from "./helpers/scheduleDelayed";
 import { chooseConverter } from "./pages/chooseConverter";
 import { convert } from "./pages/convert";
 import { deleteFile } from "./pages/deleteFile";
@@ -92,44 +89,20 @@ console.log(`🦊 Elysia is running at ${serverUrl()}`);
 // Create an Eden client for type-safe server-side API access and testing.
 export const eden = createEdenClient(serverUrl()) as EdenAppClient;
 
-const MILLISECONDS_PER_HOUR = 60 * 60 * 1000;
-const autoDeleteIntervalMs = AUTO_DELETE_EVERY_N_HOURS * MILLISECONDS_PER_HOUR;
-let clearJobsTimer: ScheduledTask;
-
-const clearJobs = () => {
-  const jobs = db
-    .query("SELECT * FROM jobs WHERE date_created < ?")
-    .as(Jobs)
-    .all(new Date(Date.now() - autoDeleteIntervalMs).toISOString());
-
-  for (const job of jobs) {
-    // delete the directories
-    rmSync(`${outputDir}${job.user_id}/${job.id}`, {
-      recursive: true,
-      force: true,
-    });
-    rmSync(`${uploadsDir}${job.user_id}/${job.id}`, {
-      recursive: true,
-      force: true,
-    });
-
-    // delete the job
-    db.query("DELETE FROM jobs WHERE id = ?").run(job.id);
-  }
-
-  clearJobsTimer = scheduleDelayed(autoDeleteIntervalMs, clearJobs);
-};
-
-if (AUTO_DELETE_EVERY_N_HOURS > 0) {
-  clearJobs();
-}
+const autoDeleteTimer: AutoDeleteHandle | undefined = startAutoDelete({
+  db,
+  uploadsDir,
+  outputDir,
+  retentionHours: AUTO_DELETE_EVERY_N_HOURS,
+  cron: AUTO_DELETE_CRON,
+});
 
 let isShuttingDown = false;
 const handleShutdown = async () => {
   if (isShuttingDown) return;
   isShuttingDown = true;
-  if (clearJobsTimer) {
-    clearJobsTimer.cancel();
+  if (autoDeleteTimer) {
+    autoDeleteTimer.stop();
   }
   try {
     await app.stop(true);

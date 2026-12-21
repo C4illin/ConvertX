@@ -10,6 +10,8 @@ export const AUTO_DELETE_EVERY_N_HOURS = process.env.AUTO_DELETE_EVERY_N_HOURS
   ? Number(process.env.AUTO_DELETE_EVERY_N_HOURS)
   : 24;
 
+export const AUTO_DELETE_CRON = process.env.AUTO_DELETE_CRON?.trim() || undefined;
+
 export const HIDE_HISTORY = process.env.HIDE_HISTORY?.toLowerCase() === "true" || false;
 
 export const BRANDING = process.env.BRANDING ?? "ConvertX";
