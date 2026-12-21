@@ -16,7 +16,7 @@
     "build:css": "bun x @tailwindcss/cli -i ./src/main.css -o ./public/generated.css",
     "build:client": "bun build public/script.ts public/results.ts public/history.ts --outdir public/ --target browser --minify --format iife",
     "build:js": "tsc",
-    "build:bin": "bun run build:css && bun run build:client && bun build --compile --minify --sourcemap --bytecode --format=esm --define 'process.env.NODE_ENV=\"production\"' src/index.tsx --outfile dist/convertx",
+    "build:bin": "bun run build:css && bun run build:client && bun compile --production src/index.tsx --outfile dist/convertx",
     "build:docker": "docker compose build",
     "build": "bun run build:css && bun run build:client && bun run build:js",
     "lint": "npm-run-all 'lint:*'",
@@ -37,7 +37,7 @@
     "@elysiajs/jwt": "^1.4.2",
     "@elysiajs/static": "^1.4.10",
     "@kitajs/html": "^4.2.13",
-    "elysia": "1.4.32",
+    "elysia": "1.4.34",
     "sanitize-filename": "^1.6.4"
   },
   "devDependencies": {
@@ -46,7 +46,7 @@
     "@kitajs/ts-html-plugin": "^4.1.4",
     "@tailwindcss/cli": "^4.3.3",
     "@tailwindcss/postcss": "^4.3.3",
-    "@types/bun": "1.4.5",
+    "@types/bun": "1.5.0",
     "@types/node": "^24.19.0",
     "eslint": "^10.11.0",
     "eslint-plugin-better-tailwindcss": "^4.7.0",
