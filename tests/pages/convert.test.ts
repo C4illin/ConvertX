@@ -1,8 +1,19 @@
-import { describe, expect, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { mkdirSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 
+import { captureConsole } from "../converters/helpers/converters";
 import { createJob, createUser, db, jobDirs, request, waitFor } from "./helpers/app";
+
+let output: ReturnType<typeof captureConsole>;
+
+beforeEach(() => {
+  output = captureConsole();
+});
+
+afterEach(() => {
+  output.restore();
+});
 
 type JobRow = { status: string; num_files: number };
 type FileRow = { file_name: string; output_file_name: string; status: string };
@@ -136,6 +147,26 @@ describe("POST /convert", () => {
       { file_name: "photo.png", output_file_name: "photo.jpg", status: "Failed, check logs" },
     ]);
   });
+
+  test.each([
+    ["md,markitDown", '["report.docx"]', "report.md"],
+    ["tex,inkscape", '["diagram.svg"]', "diagram.tex"],
+  ])(
+    "accepts alias target %s when converter lists the canonical extension",
+    async (convertTo, fileNames, wantOutputName) => {
+      const { user, job } = await userWithJob();
+
+      const response = await convertRequest(
+        { auth: user.token, jobId: job },
+        { convert_to: convertTo, file_names: fileNames },
+      );
+
+      expect(response.status).toBe(302);
+      expect(response.headers.get("location")).toBe(`/results/${job}`);
+      await waitFor(() => jobRow(job).status === "completed");
+      expect(fileRows(job)[0]?.output_file_name).toBe(wantOutputName);
+    },
+  );
 
   test("sanitizes file names so conversions cannot read outside the job directory", async () => {
     const { user, job } = await userWithJob();

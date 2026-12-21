@@ -125,6 +125,7 @@ describe("converter registry", () => {
       "libreoffice",
       "markitDown",
       "msgconvert",
+      "oxidocs",
       "pandoc",
       "pdftops",
       "potrace",
@@ -312,6 +313,12 @@ describe("mainConverter", () => {
 
   test("auto-discovery prefers the first registered converter", async () => {
     await mainConverter(`${uploadsDir}missing.emf`, "emf", "png", `${outputDir}missing.png`);
+
+    expect(output.errors.join("\n")).toContain("using inkscape");
+  });
+
+  test("auto-discovery matches normalized target aliases against declared converter targets", async () => {
+    await mainConverter(`${uploadsDir}missing.emf`, "emf", "latex", `${outputDir}missing.tex`);
 
     expect(output.errors.join("\n")).toContain("using inkscape");
   });

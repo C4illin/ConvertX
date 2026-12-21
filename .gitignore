@@ -51,6 +51,8 @@ package-lock.json
 /tsconfig.tsbuildinfo
 /public/generated.css
 /bin
-
+/public/results.js
+/public/script.js
+/public/history.js
 /tests/integration/converters/outputs/
 
