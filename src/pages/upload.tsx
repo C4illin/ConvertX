@@ -3,7 +3,7 @@ import sanitize from "sanitize-filename";
 
 import db from "../db/db";
 import { WEBROOT } from "../helpers/env";
-import { uploadsDir } from "../index";
+import { uploadsDir } from "../helpers/paths";
 import { userService } from "./user";
 
 export const upload = new Elysia().use(userService).post(

@@ -33,11 +33,10 @@ for (const name of [
 // the shell's zone). Assigning it switches the runtime timezone as well, so pin it.
 process.env.TZ = "UTC";
 
-// Several pages import uploadsDir/outputDir from src/index.tsx. Importing the real module
-// would start the server, spawn every converter's --version and schedule the job cleanup,
-// and its relative ./data paths would mix test files with real conversions. Provide the
-// constants directly, pointing at the temp directory.
-mock.module("../src/index", () => ({
+// Pages import uploadsDir/outputDir from src/helpers/paths.ts, whose relative ./data paths
+// would mix test files with real conversions. Provide the constants directly, pointing at
+// the temp directory.
+mock.module("../src/helpers/paths", () => ({
   uploadsDir: `${join(testRoot, "uploads")}/`,
   outputDir: `${join(testRoot, "output")}/`,
 }));
