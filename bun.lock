@@ -21,7 +21,6 @@
         "@tailwindcss/postcss": "^4.3.3",
         "@types/bun": "1.5.0",
         "@types/node": "^24.19.0",
-        "@typescript/native": "npm:typescript@^7.0.2",
         "eslint": "^10.11.0",
         "eslint-plugin-better-tailwindcss": "^4.7.0",
         "globals": "^17.12.0",
