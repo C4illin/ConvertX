@@ -57,7 +57,7 @@
     "postcss": "^8.5.28",
     "tailwind-scrollbar": "^4.0.2",
     "tailwindcss": "^4.3.3",
-    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript": "7.1.2",
     "typescript-eslint": "^8.70.1"
   },
   "bun-create": {
