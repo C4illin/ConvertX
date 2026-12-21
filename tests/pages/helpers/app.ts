@@ -203,4 +203,12 @@ async function walkThroughFirstRun() {
   return recorded;
 }
 
-export const firstRun = await walkThroughFirstRun();
+// bun re-evaluates this module after every mock.module() call (setEnv): a copy loaded after
+// the first account exists finds FIRST_RUN = false and records nothing. Keep the walkthrough
+// on globalThis so every copy serves the responses recorded by the first copy, no matter
+// which copy a test file imports or in which order the files load.
+const globalState = globalThis as {
+  __convertxFirstRun?: ReturnType<typeof walkThroughFirstRun>;
+};
+
+export const firstRun = await (globalState.__convertxFirstRun ??= walkThroughFirstRun());
