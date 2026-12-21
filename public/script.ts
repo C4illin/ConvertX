@@ -1,7 +1,7 @@
 // Clientside application logic — migrated from script.js with full TypeScript types.
-// Uses @elysiajs/eden for type-safe API calls instead of raw fetch().
+// Uses @elysia/eden for type-safe API calls instead of raw fetch().
 
-import { edenFetch } from "@elysiajs/eden";
+import { edenFetch } from "@elysia/eden";
 
 import type { App } from "../src";
 import { findPresetTarget } from "../src/helpers/findPresetTarget";
@@ -28,7 +28,7 @@ const formConvert = document.querySelector<HTMLFormElement>(`form[action='${webr
 // Created from the app type, not at runtime — elysia is stripped by `bun build -e elysia`.
 const api = edenFetch<App>(webroot);
 
-// ── Route helpers (typed via @elysiajs/eden inference from App) ────────────────
+// ── Route helpers (typed via @elysia/eden inference from App) ────────────────
 async function postConversions(body: { fileType: string; fileName: string }): Promise<string> {
   const res = await api("/conversions", { method: "POST", body, headers: {} });
   if (res.error) throw new Error(`POST /conversions failed: ${JSON.stringify(res.error)}`);

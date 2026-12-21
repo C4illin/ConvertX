@@ -7,8 +7,8 @@ import { userService } from "../../src/services/user";
 
 const app = new Elysia()
   .use(userService)
-  .get("/protected", () => "protected", { auth: true })
-  .post("/protected", () => "protected", { auth: true });
+  .get("/protected", { auth: true }, () => "protected")
+  .post("/protected", { auth: true }, () => "protected");
 
 test("identifies HTML page navigation requests", () => {
   expect(

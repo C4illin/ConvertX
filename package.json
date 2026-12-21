@@ -24,7 +24,7 @@
     "lint:knip": "knip",
     "lint:eslint": "eslint .",
     "lint:prettier": "bun fmt --check",
-    "lint:xss": "xss-scan",
+    "lint:xss": "kita-html check",
     "test": "bun test",
     "test:integration": "bun run test:integration:build && bun run test:integration:run",
     "test:integration:build": "docker build --target test -t convertx:test .",
@@ -32,23 +32,22 @@
     "test:integration:update": "docker run --rm -t -v ./tests:/app/tests -v ./src:/app/src -v ./package.json:/app/package.json convertx:test bun test tests/integration --update-snapshots"
   },
   "dependencies": {
-    "@elysiajs/eden": "^1.4.9",
-    "@elysiajs/html": "^1.4.2",
-    "@elysiajs/jwt": "^1.4.2",
-    "@elysiajs/static": "^1.4.10",
-    "@kitajs/html": "^4.2.13",
-    "elysia": "1.4.34",
+    "@elysia/eden": "2.0.0-rc.2",
+    "@elysia/html": "2.0.0-rc.0",
+    "@elysia/jwt": "2.0.0-rc.0",
+    "@elysia/static": "2.0.0-rc.0",
+    "@kitajs/html": "^5.0.1",
+    "elysia": "2.0.0-rc.10",
     "sanitize-filename": "^1.6.4"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@happy-dom/global-registrator": "^21.0.4",
-    "@kitajs/ts-html-plugin": "^4.1.4",
+    "@kitajs/html-cli": "^5.0.0",
     "@tailwindcss/cli": "^4.3.3",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/bun": "1.5.0",
     "@types/node": "^24.19.0",
-    "@typescript/native": "npm:typescript@^7.0.2",
     "eslint": "^10.11.0",
     "eslint-plugin-better-tailwindcss": "^4.7.0",
     "globals": "^17.12.0",
@@ -59,6 +58,9 @@
     "tailwindcss": "^4.3.3",
     "typescript": "7.1.2",
     "typescript-eslint": "^8.70.1"
+  },
+  "overrides": {
+    "@kitajs/html": "^5.0.1"
   },
   "bun-create": {
     "start": "bun run src/index.tsx"

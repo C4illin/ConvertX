@@ -1,6 +1,6 @@
 import { randomInt } from "node:crypto";
 
-import { JWTPayloadSpec } from "@elysiajs/jwt";
+import { JWTPayloadSpec } from "@elysia/jwt";
 import { Elysia, t } from "elysia";
 
 import { BaseHtml } from "../components/base";
@@ -21,6 +21,12 @@ import { FIRST_RUN, userService } from "./user";
 
 export const root = new Elysia().use(userService).get(
   "/",
+  {
+    cookie: t.Cookie({
+      auth: t.Optional(t.String()),
+      jobId: t.Optional(t.String()),
+    }),
+  },
   async ({ jwt, redirect, cookie: { auth, jobId } }) => {
     if (!ALLOW_UNAUTHENTICATED) {
       if (FIRST_RUN) {
@@ -268,11 +274,5 @@ export const root = new Elysia().use(userService).get(
         </>
       </BaseHtml>
     );
-  },
-  {
-    cookie: t.Cookie({
-      auth: t.Optional(t.String()),
-      jobId: t.Optional(t.String()),
-    }),
   },
 );

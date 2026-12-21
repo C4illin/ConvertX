@@ -1,9 +1,9 @@
 import { mock } from "bun:test";
 
-import { html } from "@elysiajs/html";
 import { Elysia } from "elysia";
 
 import * as realEnvModule from "../../../src/helpers/env";
+import { html } from "../../../src/helpers/htmlPlugin";
 
 if (!process.env.CONVERTX_TEST_ROOT) {
   // Without tests/preload.ts the pages would write into ./data next to real conversions.
@@ -112,8 +112,33 @@ let userCounter = 0;
 
 export type TestUser = { id: number; email: string; password: string; token: string };
 
+// Elysia 2 removed the public `app.decorator` accessor, so tokens are minted
+// and verified through a handler context, the same way production code does.
+const tokenHelper = new Elysia()
+  .use(userPage.userService)
+  .post("/__sign", ({ jwt, body }) => jwt.sign(body as { id: string }))
+  .post("/__verify", ({ jwt, body }) => jwt.verify((body as { token: string }).token));
+
 export async function signToken(id: number | string) {
-  return app.decorator.jwt.sign({ id: String(id) });
+  const response = await tokenHelper.handle(
+    new Request("http://localhost/__sign", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ id: String(id) }),
+    }),
+  );
+  return response.text();
+}
+
+export async function verifyToken(token: string) {
+  const response = await tokenHelper.handle(
+    new Request("http://localhost/__verify", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ token }),
+    }),
+  );
+  return response.json();
 }
 
 /** Creates a user directly in the database, bypassing the registration rules. */

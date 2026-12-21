@@ -1,13 +1,14 @@
 import { rmSync } from "node:fs";
 
-import { html } from "@elysiajs/html";
-import { staticPlugin } from "@elysiajs/static";
-import { Elysia } from "elysia";
+import { staticPlugin } from "@elysia/static";
+import { Elysia, NotFound } from "elysia";
+import { autoHead } from "elysia/auto-head";
 
 import db from "./db/db";
 import { Jobs } from "./db/types";
 import { createEdenClient, type EdenAppClient } from "./eden";
 import { AUTO_DELETE_EVERY_N_HOURS, WEBROOT } from "./helpers/env";
+import { html } from "./helpers/htmlPlugin";
 import { outputDir, uploadsDir } from "./helpers/paths";
 import "./helpers/printVersions";
 import { scheduleDelayed, ScheduledTask } from "./helpers/scheduleDelayed";
@@ -24,7 +25,7 @@ import { root } from "./pages/root";
 import { upload } from "./pages/upload";
 import { user } from "./pages/user";
 
-// Re-export the composed app type so consumers can use @elysiajs/eden for type-safe clients.
+// Re-export the composed app type so consumers can use @elysia/eden for type-safe clients.
 export type { App } from "./eden";
 
 const app = new Elysia({
@@ -52,8 +53,8 @@ const app = new Elysia({
   .use(listConverters)
   .use(chooseConverter)
   .use(healthcheck)
-  .onError(({ error, code, request }) => {
-    if (code === "NOT_FOUND") {
+  .onError(({ error, request }) => {
+    if (error instanceof NotFound) {
       console.warn(`404: ${request.method} ${new URL(request.url).pathname}`);
       return;
     }
@@ -64,12 +65,16 @@ if (process.env.NODE_ENV !== "production") {
   await import("./helpers/tailwind").then(async ({ generateTailwind }) => {
     const result = await generateTailwind();
 
-    app.get("/generated.css", ({ set }) => {
+    app.get("/generated.css", {}, ({ set }) => {
       set.headers["content-type"] = "text/css";
       return result;
     });
   });
 }
+
+// Elysia 2 moved automatic HEAD handling out of the core into this opt-in
+// plugin; without it HEAD requests 404 instead of answering like GET.
+await autoHead()(app);
 
 app.listen(process.env.PORT || 3000);
 
