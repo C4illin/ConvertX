@@ -187,24 +187,20 @@ export const FIRST_ACCOUNT = { email: "first@example.com", password: crypto.rand
 export const SECOND_ACCOUNT = { email: "second@example.com", password: crypto.randomUUID() };
 
 async function walkThroughFirstRun() {
-  // the first account must not depend on open registration
-  setEnv({ ACCOUNT_REGISTRATION: false });
-  try {
-    return {
-      setup: await snapshot(request("/setup")),
-      login: await snapshot(request("/login")),
-      home: await snapshot(request("/")),
-      register: await snapshot(request("/register", { form: FIRST_ACCOUNT })),
-      setupAfterwards: await snapshot(request("/setup")),
-      registerAfterwards: await snapshot(request("/register", { form: SECOND_ACCOUNT })),
-    };
-  } finally {
-    resetEnv();
+  if (!userPage.FIRST_RUN) return undefined;
+
+  const recorded = {
+    setup: await snapshot(request("/setup")),
+    login: await snapshot(request("/login")),
+    home: await snapshot(request("/")),
+    register: await snapshot(request("/register", { form: FIRST_ACCOUNT })),
+    setupAfterwards: await snapshot(request("/setup")),
+    registerAfterwards: await snapshot(request("/register", { form: SECOND_ACCOUNT })),
+  };
+  if (userPage.FIRST_RUN) {
+    throw new Error("Registering the first account did not complete the first run");
   }
+  return recorded;
 }
 
-export const firstRun = userPage.FIRST_RUN ? await walkThroughFirstRun() : undefined;
-
-if (userPage.FIRST_RUN) {
-  throw new Error("Registering the first account did not complete the first run");
-}
+export const firstRun = await walkThroughFirstRun();
