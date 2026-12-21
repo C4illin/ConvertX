@@ -2,26 +2,7 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": ["tests/**/*.test.ts"],
   "project": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.css", "tests/**/*.ts"],
-  "ignoreBinaries": [
-    "pandoc",
-    "ffmpeg",
-    "vips",
-    "magick",
-    "gm",
-    "inkscape",
-    "djxl",
-    "dasel",
-    "xelatex",
-    "resvg",
-    "assimp",
-    "ebook-convert",
-    "heif-info",
-    "potrace",
-    "soffice",
-    "oxidocs",
-    "perl",
-    "markitdown"
-  ],
+  "exclude": ["binaries"],
   "tailwind": {
     "entry": ["src/main.css"]
   }
