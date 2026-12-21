@@ -5,7 +5,7 @@ import type { ExecFileFn } from "../../src/converters/types";
 
 function requireDefined<T>(value: T, msg: string): NonNullable<T> {
   if (value === undefined || value === null) throw new Error(msg);
-  return value as NonNullable<T>;
+  return value;
 }
 
 // --- capture/inspect execFile calls -----------------------------------------

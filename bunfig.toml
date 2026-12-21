@@ -46,3 +46,9 @@ typeAware = true
     "job-details-toggle",
   ] },
 ]
+
+# Tests verify behavior at runtime; a bad assertion crashes the test, so
+# don't lint against type assertions in them.
+[[lint.overrides]]
+files = ["tests/**"]
+rules = { "@typescript-eslint/no-unnecessary-type-assertion" = "off" }

@@ -88,7 +88,7 @@ const serverUrl = () => {
 console.log(`🦊 Elysia is running at ${serverUrl()}`);
 
 // Create an Eden client for type-safe server-side API access and testing.
-export const eden = createEdenClient(serverUrl()) as EdenAppClient;
+export const eden: EdenAppClient = createEdenClient(serverUrl());
 
 const MILLISECONDS_PER_HOUR = 60 * 60 * 1000;
 const autoDeleteIntervalMs = AUTO_DELETE_EVERY_N_HOURS * MILLISECONDS_PER_HOUR;
