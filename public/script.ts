@@ -51,7 +51,7 @@ dropZone.addEventListener("dragleave", () => {
   dropZone.classList.remove("dragover");
 });
 
-dropZone.addEventListener("drop", async (e: DragEvent) => {
+const handleDrop = async (e: DragEvent) => {
   e.preventDefault();
   dropZone.classList.remove("dragover");
 
@@ -66,7 +66,9 @@ dropZone.addEventListener("drop", async (e: DragEvent) => {
     console.log("Handling dropped file:", file.name);
     handleFile(file);
   }
-});
+};
+
+dropZone.addEventListener("drop", (e) => void handleDrop(e));
 
 // ── File handling ──────────────────────────────────────────────────────────────
 interface ExtendedFile extends File {

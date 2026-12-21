@@ -139,5 +139,5 @@ const handleShutdown = async () => {
   }
 };
 
-process.on("SIGINT", handleShutdown);
-process.on("SIGTERM", handleShutdown);
+process.on("SIGINT", () => void handleShutdown());
+process.on("SIGTERM", () => void handleShutdown());

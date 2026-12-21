@@ -51,11 +51,11 @@ type Env = typeof realEnvModule;
 const realEnv: Env = { ...realEnvModule };
 
 export function setEnv(overrides: Partial<Env>) {
-  mock.module("../../../src/helpers/env", () => ({ ...realEnv, ...overrides }));
+  void mock.module("../../../src/helpers/env", () => ({ ...realEnv, ...overrides }));
 }
 
 export function resetEnv() {
-  mock.module("../../../src/helpers/env", () => realEnv);
+  void mock.module("../../../src/helpers/env", () => realEnv);
 }
 
 // --- requests --------------------------------------------------------------------
