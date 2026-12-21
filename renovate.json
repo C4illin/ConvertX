@@ -1,9 +1,12 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", ":disableDependencyDashboard"],
+  "extends": [
+    "config:recommended",
+    ":disableDependencyDashboard",
+    "customManagers:dockerfileVersions"
+  ],
   "lockFileMaintenance": {
     "enabled": true,
     "automerge": true
-  },
-  "ignoreDeps": ["bun-types", "@types/bun", "bun", "Bun"]
+  }
 }

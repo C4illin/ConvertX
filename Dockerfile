@@ -1,48 +1,14 @@
-FROM debian:testing-slim AS base
-LABEL org.opencontainers.image.source="https://github.com/C4illin/ConvertX"
+FROM oven/bun:1.5.0-slim AS base
 WORKDIR /app
-
-# install bun
-RUN apt-get update && apt-get install -y \
-  ca-certificates \
-  curl \
-  unzip \
-  && rm -rf /var/lib/apt/lists/*
-
-# if architecture is arm64, use the arm64 version of bun
-RUN ARCH=$(uname -m) && \
-  if [ "$ARCH" = "aarch64" ]; then \
-  curl -fsSL -o bun-linux-aarch64.zip https://github.com/oven-sh/bun/releases/download/bun-v1.4.2/bun-linux-aarch64.zip; \
-  else \
-  curl -fsSL -o bun-linux-x64-baseline.zip https://github.com/oven-sh/bun/releases/download/bun-v1.4.2/bun-linux-x64-baseline.zip; \
-  fi
-
-RUN unzip -j bun-linux-*.zip -d /usr/local/bin && \
-  rm bun-linux-*.zip && \
-  chmod +x /usr/local/bin/bun
-
-# install dependencies into temp directory
-# this will cache them and speed up future builds
-FROM base AS install
-RUN mkdir -p /temp/dev
-COPY package.json bun.lock /temp/dev/
-RUN cd /temp/dev && bun install --frozen-lockfile
-
-# install with --production (exclude devDependencies)
-RUN mkdir -p /temp/prod
-COPY package.json bun.lock /temp/prod/
-RUN cd /temp/prod && bun install --frozen-lockfile --production
-
-FROM base AS prerelease
-WORKDIR /app
-COPY --from=install /temp/dev/node_modules node_modules
+COPY package.json bun.lock /app/
+RUN bun install --frozen-lockfile
 COPY . .
 
-# ENV NODE_ENV=production
-RUN bun run build
+RUN bun run build:bin
 
-# copy production dependencies and source code into final image
-FROM base AS release
+FROM debian:testing-slim AS release
+LABEL org.opencontainers.image.source="https://github.com/C4illin/ConvertX"
+WORKDIR /app
 
 # install additional dependencies 
 ENV PIPX_HOME=/opt/pipx
@@ -50,9 +16,12 @@ ENV PIPX_BIN_DIR=/usr/local/bin
 
 RUN apt-get update && apt-get install -y \
   assimp-utils \
+  ca-certificates \
   calibre \
+  curl \
   dasel \
   dcraw \
+  djvulibre-bin \
   dvisvgm \
   ffmpeg \
   ghostscript \
@@ -63,7 +32,9 @@ RUN apt-get update && apt-get install -y \
   latexmk \
   libheif-examples \
   libjxl-tools \
-  libreoffice \
+  libreoffice-calc-nogui \
+  libreoffice-draw-nogui \
+  libreoffice-writer-nogui \
   libva2 \
   libvips-tools \
   libemail-address-perl \
@@ -88,6 +59,9 @@ RUN apt-get update && apt-get install -y \
   && pipx install "markitdown[all]" \
   && rm -rf /var/lib/apt/lists/*
 
+# Remove when patch is released
+RUN pipx runpip markitdown install --upgrade --no-cache-dir "Brotli>=1.2.1" "brotlicffi>=1.2.1.0"
+
 RUN groupadd -g 1000 convertx && \
   useradd -u 1000 -g convertx -d /home/convertx -m -s /bin/bash convertx
 
@@ -104,9 +78,26 @@ RUN ARCH=$(uname -m) && \
   chmod +x /usr/local/bin/vtracer && \
   rm /tmp/vtracer.tar.gz
 
-COPY --from=install /temp/prod/node_modules node_modules
-COPY --from=prerelease /app/public/ /app/public/
-COPY --from=prerelease /app/dist /app/dist
+# Install oxidocs binary (docx, pptx and xlsx to pdf/png). It writes the fonts it
+# carries next to itself on first use, so that is done here, as root: with PUID
+# set, /usr/local/bin is not writable when it runs.
+# renovate: datasource=github-releases depName=Ryujiyasu/oxi versioning=regex:^(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)(?:-static\.(?<build>\d+))?$ extractVersion=^oxidocs-v(?<version>.+)$
+ARG OXIDOCS_VERSION=0.9.0-static.8
+RUN ARCH=$(uname -m) && \
+  if [ "$ARCH" = "aarch64" ]; then \
+  OXIDOCS_ASSET="oxidocs-aarch64-unknown-linux-musl"; \
+  else \
+  OXIDOCS_ASSET="oxidocs-x86_64-unknown-linux-musl"; \
+  fi && \
+  curl -fL -o /tmp/oxidocs.tar.gz "https://github.com/Ryujiyasu/oxi/releases/download/oxidocs-v${OXIDOCS_VERSION}/${OXIDOCS_ASSET}.tar.gz" && \
+  tar -xzf /tmp/oxidocs.tar.gz -C /tmp/ && \
+  mv "/tmp/${OXIDOCS_ASSET}/oxidocs" /usr/local/bin/oxidocs && \
+  chmod +x /usr/local/bin/oxidocs && \
+  oxidocs fonts-index > /dev/null && \
+  rm -r /tmp/oxidocs.tar.gz "/tmp/${OXIDOCS_ASSET}"
+
+COPY --from=base /app/public/ /app/public/
+COPY --from=base /app/dist/convertx /app/convertx
 
 # COPY . .
 RUN mkdir data
@@ -119,4 +110,11 @@ EXPOSE 3000/tcp
 ENV QTWEBENGINE_CHROMIUM_FLAGS="--no-sandbox"
 ENV NODE_ENV=production
 ENTRYPOINT [ "/entrypoint.sh" ]
-CMD [ "bun", "run", "dist/src/index.js" ]
+CMD [ "/app/convertx" ]
+
+# test stage that includes Bun for running tests if needed
+FROM release AS test
+COPY --from=base /usr/local/bin/bun /usr/local/bin/bun
+
+# default target remains release
+FROM release

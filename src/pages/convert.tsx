@@ -1,12 +1,14 @@
 import { mkdir } from "node:fs/promises";
+
 import { Elysia, t } from "elysia";
 import sanitize from "sanitize-filename";
-import { outputDir, uploadsDir } from "..";
-import { handleConvert } from "../converters/main";
+
+import { getTargetsForConverter, handleConvert } from "../converters/main";
 import db from "../db/db";
 import { Jobs } from "../db/types";
 import { WEBROOT } from "../helpers/env";
 import { normalizeFiletype } from "../helpers/normalizeFiletype";
+import { outputDir, uploadsDir } from "../helpers/paths";
 import { userService } from "./user";
 
 export const convert = new Elysia().use(userService).post(
@@ -51,19 +53,31 @@ export const convert = new Elysia().use(userService).post(
       !converterName ||
       convertTo.includes("/") ||
       convertTo.includes("\\") ||
-      convertTo.includes("..")
+      convertTo.includes("..") ||
+      !getTargetsForConverter(converterName)?.some(
+        (target) => normalizeFiletype(target) === convertTo,
+      )
     ) {
       return redirect(`${WEBROOT}/`, 302);
     }
 
-    const fileNames = JSON.parse(body.file_names) as string[];
-
-    for (let i = 0; i < fileNames.length; i++) {
-      fileNames[i] = sanitize(fileNames[i] || "");
+    let fileNames: string[];
+    try {
+      fileNames = JSON.parse(body.file_names) as string[];
+    } catch {
+      return redirect(`${WEBROOT}/`, 302);
     }
 
     if (!Array.isArray(fileNames) || fileNames.length === 0) {
       return redirect(`${WEBROOT}/`, 302);
+    }
+
+    if (!fileNames.every((name) => typeof name === "string")) {
+      return redirect(`${WEBROOT}/`, 302);
+    }
+
+    for (let i = 0; i < fileNames.length; i++) {
+      fileNames[i] = sanitize(fileNames[i] || "");
     }
 
     db.query("UPDATE jobs SET num_files = ?1, status = 'pending' WHERE id = ?2").run(
