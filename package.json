@@ -16,7 +16,7 @@
     "build:css": "bun x @tailwindcss/cli -i ./src/main.css -o ./public/generated.css",
     "build:client": "bun build public/script.ts public/results.ts public/history.ts --outdir public/ --target browser --minify --format iife",
     "build:js": "tsc",
-    "build:bin": "bun run build:css && bun run build:client && bun compile --production --sourcemap=external src/index.tsx --outfile dist/convertx",
+    "build:bin": "bun run build:css && bun run build:client && bun compile --production src/index.tsx --outfile dist/convertx",
     "build:docker": "docker compose build",
     "build": "bun run build:css && bun run build:client && bun run build:js",
     "lint": "npm-run-all 'lint:*'",
