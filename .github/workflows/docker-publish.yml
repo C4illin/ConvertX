@@ -88,7 +88,7 @@ jobs:
 
       - name: Run integration tests
         if: matrix.platform == 'linux/amd64'
-        run: docker run --rm -v ./tests:/app/tests -v ./src:/app/src -v ./package.json:/app/package.json convertx:test bun test tests/integration
+        run: docker run --rm -e HOME=/tmp -v ./tests:/app/tests -v ./src:/app/src -v ./package.json:/app/package.json convertx:test /usr/local/bin/landlock-runner --strict --no-net --ro /usr:/lib:/lib64:/bin:/sbin:/etc:/proc:/var:/opt:/app --rw /tmp:/dev:/app/tests:/app/data -- bun test --path-ignore-patterns= tests/integration
 
       - name: Build and push by digest
         id: build

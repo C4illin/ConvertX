@@ -25,6 +25,8 @@ exports[`converts all targets from sample.png with imagemagick 1`] = `
   "ashlar",
   "clip",
   "clipboard",
+  "htm",
+  "html",
   "jpt",
   "mask",
   "thumbnail",
