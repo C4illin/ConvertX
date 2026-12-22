@@ -323,7 +323,7 @@ export function convert(
   return new Promise((resolve, reject) => {
     execFile("gm", ["convert", filePath, "-auto-orient", targetPath], (error, stdout, stderr) => {
       if (error) {
-        reject(`error: ${error}`);
+        reject(error);
       }
 
       if (stdout) {

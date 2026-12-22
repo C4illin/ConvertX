@@ -42,7 +42,7 @@ export function convert(
       [command, "--strict", "--quiet", filePath, targetPath],
       (error, stdout, stderr) => {
         if (error) {
-          reject(`error: ${error}`);
+          reject(error);
         }
 
         if (stdout) {

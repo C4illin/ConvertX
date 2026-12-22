@@ -22,7 +22,7 @@ export function convert(
   return new Promise((resolve, reject) => {
     execFile("heif-convert", [filePath, targetPath], (error, stdout, stderr) => {
       if (error) {
-        reject(`error: ${error}`);
+        reject(error);
       }
 
       if (stdout) {

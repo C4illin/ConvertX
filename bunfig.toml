@@ -47,8 +47,7 @@ typeAware = true
   ] },
 ]
 
-# Tests verify behavior at runtime; a bad assertion crashes the test, so
-# don't lint against type assertions in them.
+# runtime crashes fail a test
 [[lint.overrides]]
 files = ["tests/**"]
 rules = { "@typescript-eslint/no-unnecessary-type-assertion" = "off" }

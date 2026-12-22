@@ -28,7 +28,7 @@ export function convert(
       ["-xelatex", "-interaction=nonstopmode", `-output-directory=${outputPath}`, filePath],
       (error, stdout, stderr) => {
         if (error) {
-          reject(`error: ${error}`);
+          reject(error);
         }
 
         if (stdout) {

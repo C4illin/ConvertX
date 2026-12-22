@@ -484,7 +484,7 @@ export function convert(
       [...inputArgs, filePath, ...outputArgs, targetPath],
       (error, stdout, stderr) => {
         if (error) {
-          reject(`error: ${error}`);
+          reject(error);
         }
 
         if (stdout) {

@@ -226,7 +226,7 @@ test("ignores leading and trailing whitespace in FFMPEG_ARGS", async () => {
 test("fails on exec error", async () => {
   await expect(
     convert("fail.mov", "mov", "mp4", "output.mp4", undefined, mockExecFile),
-  ).rejects.toBe("error: Error: mock failure");
+  ).rejects.toThrow(new Error("mock failure"));
 
   expect(output.errors).toEqual(["stderr: Fake stderr: fail"]);
 });

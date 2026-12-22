@@ -127,7 +127,7 @@ export async function convert(
       ["export", filePath, targetPath, `-f${convertTo}`],
       (error, stdout, stderr) => {
         if (error) {
-          reject(`error: ${error}`);
+          reject(error);
         }
 
         if (stdout) {

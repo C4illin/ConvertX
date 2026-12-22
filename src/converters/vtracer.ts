@@ -63,7 +63,7 @@ export function convert(
 
     execFile("vtracer", args, (error, stdout, stderr) => {
       if (error) {
-        reject(`error: ${error}${stderr ? `\nstderr: ${stderr}` : ""}`);
+        reject(error);
         return;
       }
 

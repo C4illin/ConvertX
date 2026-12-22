@@ -913,7 +913,7 @@ export async function convert(
       { maxBuffer: FFMPEG_MAX_BUFFER },
       (error, stdout, stderr) => {
         if (error) {
-          reject(`error: ${error}`);
+          reject(error);
         }
 
         if (stdout) {

@@ -34,7 +34,7 @@ export function convert(
   return new Promise((resolve, reject) => {
     execFile("potrace", [filePath, "-o", targetPath, "-b", convertTo], (error, stdout, stderr) => {
       if (error) {
-        reject(`error: ${error}`);
+        reject(error);
       }
 
       if (stdout) {

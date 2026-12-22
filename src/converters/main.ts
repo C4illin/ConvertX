@@ -227,7 +227,7 @@ export async function handleConvert(
               }
               resolve(r);
             })
-            .catch((c) => reject(c));
+            .catch((c) => reject(c instanceof Error ? c : new Error(String(c))));
         }),
       );
     }

@@ -162,7 +162,7 @@ test("rejects when execFile returns an error", async () => {
   behavior = { kind: "error", message: "convert failed", stderr: "oops" };
   await expect(
     convert("in.txt", "txt", "docx", "out/out.docx", undefined, mockExecFile),
-  ).rejects.toMatch(/error: Error: convert failed/);
+  ).rejects.toThrow(new Error("convert failed"));
 });
 
 // --- logging behavior --------------------------------------------------------
@@ -199,7 +199,7 @@ test("logs stderr on exec error as well", async () => {
 
   await expect(
     convert("in.txt", "txt", "docx", "out/out.docx", undefined, mockExecFile),
-  ).rejects.toMatch(/error: Error: boom/);
+  ).rejects.toThrow(new Error("boom"));
 
   // The callback still provided stderr; your implementation logs it before settling
   expect(errors).toContain("stderr: EPIPE");
