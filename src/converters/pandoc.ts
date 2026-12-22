@@ -139,8 +139,13 @@ export function convert(
     args.push("--pdf-engine=xelatex");
   }
 
+  const inputFormat =
+    fileType === "markdown" && convertTo === "pdf"
+      ? "markdown+tex_math_single_backslash"
+      : fileType;
+
   args.push(filePath);
-  args.push("-f", fileType);
+  args.push("-f", inputFormat);
   args.push("-t", convertTo);
   args.push("-o", targetPath);
 
