@@ -324,6 +324,7 @@ export function convert(
     execFile("gm", ["convert", filePath, "-auto-orient", targetPath], (error, stdout, stderr) => {
       if (error) {
         reject(error);
+        return;
       }
 
       if (stdout) {

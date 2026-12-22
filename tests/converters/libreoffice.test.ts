@@ -194,15 +194,16 @@ test("logs both stdout and stderr when both are present", async () => {
   expect(errors).toContain("stderr: beta");
 });
 
-test("logs stderr on exec error as well", async () => {
+test("does not log stderr on exec error", async () => {
   behavior = { kind: "error", message: "boom", stderr: "EPIPE" };
 
   await expect(
     convert("in.txt", "txt", "docx", "out/out.docx", undefined, mockExecFile),
   ).rejects.toThrow(new Error("boom"));
 
-  // The callback still provided stderr; your implementation logs it before settling
-  expect(errors).toContain("stderr: EPIPE");
+  // Failed runs log nothing at converter level; the caller logs the error,
+  // whose message already contains the command and stderr.
+  expect(errors).toEqual([]);
 });
 
 // --- spreadsheet (calc) conversions ------------------------------------------

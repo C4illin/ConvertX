@@ -34,6 +34,7 @@ export function convert(
     execFile("dvisvgm", [...inputArgs, filePath, "-o", targetPath], (error, stdout, stderr) => {
       if (error) {
         reject(error);
+        return;
       }
 
       if (stdout) {

@@ -35,6 +35,7 @@ export function convert(
     execFile("potrace", [filePath, "-o", targetPath, "-b", convertTo], (error, stdout, stderr) => {
       if (error) {
         reject(error);
+        return;
       }
 
       if (stdout) {

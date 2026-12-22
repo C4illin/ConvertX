@@ -128,6 +128,7 @@ export async function convert(
       (error, stdout, stderr) => {
         if (error) {
           reject(error);
+          return;
         }
 
         if (stdout) {

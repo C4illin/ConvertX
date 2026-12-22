@@ -83,6 +83,7 @@ export async function convert(
     execFile("ebook-convert", [filePath, targetPath], (error, stdout, stderr) => {
       if (error) {
         reject(error);
+        return;
       }
 
       if (stdout) {

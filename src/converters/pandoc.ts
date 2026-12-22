@@ -148,6 +148,7 @@ export function convert(
     execFile("pandoc", args, (error, stdout, stderr) => {
       if (error) {
         reject(error);
+        return;
       }
 
       if (stdout) {

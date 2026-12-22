@@ -35,6 +35,7 @@ export function convert(
     execFile(tool, [filePath, targetPath], (error, stdout, stderr) => {
       if (error) {
         reject(error);
+        return;
       }
 
       if (stdout) {

@@ -124,6 +124,7 @@ export function convert(
     execFile("vips", [action, filePath, targetPath], (error, stdout, stderr) => {
       if (error) {
         reject(error);
+        return;
       }
 
       if (stdout) {

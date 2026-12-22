@@ -186,6 +186,7 @@ export function convert(
     execFile("soffice", args, (error, stdout, stderr) => {
       if (error) {
         reject(error);
+        return;
       }
 
       if (stdout) {
