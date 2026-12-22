@@ -216,11 +216,12 @@ export const history = new Elysia().use(userService).get(
                                 <span class="w-5/12 truncate" title={file.file_name} safe>
                                   {file.file_name}
                                 </span>
+
                                 <svg
                                   xmlns="http://www.w3.org/2000/svg"
                                   viewBox="0 0 20 20"
                                   fill="currentColor"
-                                  class={`mx-2 inline-block size-4 text-neutral-500`}
+                                  class="mx-2 inline-block size-4 text-neutral-500"
                                 >
                                   <path
                                     fill-rule="evenodd"
@@ -228,8 +229,27 @@ export const history = new Elysia().use(userService).get(
                                     clip-rule="evenodd"
                                   />
                                 </svg>
-                                <span class="w-5/12 truncate" title={file.output_file_name} safe>
+
+                                <span class="w-4/12 truncate" title={file.output_file_name} safe>
                                   {file.output_file_name}
+                                </span>
+
+                                <span
+                                  class={`
+                                    ml-2 w-3/12 truncate
+                                    ${
+                                      ["Failed, check logs", "File type not supported"].includes(
+                                        file.status,
+                                      )
+                                        ? "text-red-400"
+                                        : file.status === "Done"
+                                          ? "text-green-400"
+                                          : "text-neutral-500"
+                                    }
+                                  `}
+                                  safe
+                                >
+                                  {file.status}
                                 </span>
                               </div>
                             ))}
