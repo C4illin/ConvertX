@@ -157,6 +157,12 @@ test("places the cover art args after FFMPEG_OUTPUT_ARGS", async () => {
   expect(calls[0]?.slice(0, 5)).toEqual(["-i", "in.wav", "-b:a", "192k", "-map"]);
 });
 
+test.each(["srt", "mkv"])("uses the TTML muxer for XML subtitles from %s", async (ext) => {
+  await convert(`in.${ext}`, ext, "xml", "out.xml", undefined, mockExecFile);
+
+  expect(calls[0]).toEqual(["-i", `in.${ext}`, "-f", "ttml", "out.xml"]);
+});
+
 test("does not force a codec for an unknown codec prefix", async () => {
   await convert("in.mkv", "mkv", "vp9.webm", "out.webm", undefined, mockExecFile);
 
