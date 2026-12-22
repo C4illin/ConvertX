@@ -8,6 +8,9 @@ import { userService } from "./user";
 
 export const listConverters = new Elysia().use(userService).get(
   "/converters",
+  {
+    auth: true,
+  },
   async () => {
     return (
       <BaseHtml webroot={WEBROOT} title="ConvertX | Converters">
@@ -73,8 +76,5 @@ export const listConverters = new Elysia().use(userService).get(
         </>
       </BaseHtml>
     );
-  },
-  {
-    auth: true,
   },
 );

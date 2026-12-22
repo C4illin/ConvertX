@@ -11,6 +11,7 @@ import {
   setCookieValue,
   setEnv,
   signToken,
+  verifyToken,
 } from "./helpers/app";
 
 afterEach(() => {
@@ -73,7 +74,7 @@ describe("POST /register", () => {
     expect(await Bun.password.verify("secret", user?.password ?? "")).toBe(true);
 
     const token = setCookieValue(response, "auth") ?? "";
-    expect(await app.decorator.jwt.verify(token)).toMatchObject({ id: String(user?.id) });
+    expect(await verifyToken(token)).toMatchObject({ id: String(user?.id) });
     expect(setCookie(response, "auth")).toContain("HttpOnly");
     expect(setCookie(response, "auth")).toContain("Secure");
     expect(setCookie(response, "auth")).toContain("SameSite=Strict");
@@ -167,7 +168,7 @@ describe("POST /login", () => {
     expect(response.status).toBe(302);
     expect(response.headers.get("location")).toBe("/");
     const token = setCookieValue(response, "auth") ?? "";
-    expect(await app.decorator.jwt.verify(token)).toMatchObject({ id: String(user.id) });
+    expect(await verifyToken(token)).toMatchObject({ id: String(user.id) });
     expect(setCookie(response, "auth")).toContain("HttpOnly");
   });
 

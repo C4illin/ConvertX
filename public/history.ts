@@ -1,6 +1,6 @@
 // History page logic: expandable job rows, bulk selection and bulk deletion.
 
-import { edenFetch } from "@elysiajs/eden";
+import { edenFetch } from "@elysia/eden";
 
 import type { App } from "../src";
 import {

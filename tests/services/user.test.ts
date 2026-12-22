@@ -1,8 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { randomUUID } from "node:crypto";
 
-import { jwt } from "@elysiajs/jwt";
+import { jwt } from "@elysia/jwt";
 import { Elysia } from "elysia";
+import { autoHead } from "elysia/auto-head";
 
 import { WEBROOT } from "../../src/helpers/env";
 import { userService } from "../../src/services/user";
@@ -11,30 +12,50 @@ let protectedHandlerCalls = 0;
 
 const app = new Elysia()
   .use(userService)
-  .get(
-    "/me",
-    ({ user }) => {
-      protectedHandlerCalls++;
-      return user;
-    },
-    { auth: true },
-  )
-  .post("/me", ({ user }) => user, { auth: true })
+  .get("/me", { auth: true }, ({ user }) => {
+    protectedHandlerCalls++;
+    return user;
+  })
+  .post("/me", { auth: true }, ({ user }) => user)
   .get("/public", () => "public")
-  .post("/sign-in", ({ body }) => body, { body: "signIn" })
-  .get("/session", ({ cookie: { auth, jobId } }) => ({ auth: auth.value, jobId: jobId.value }), {
-    cookie: "session",
-  });
+  .post("/sign-in", { body: "signIn" }, ({ body }) => body)
+  .get("/session", { cookie: "session" }, ({ cookie: { auth, jobId } }) => ({
+    auth: auth.value,
+    jobId: jobId.value,
+  }));
 
-const signer = app.decorator.jwt;
+// Mirror the server: Elysia 2 gates automatic HEAD handling behind autoHead.
+await autoHead()(app);
+
+// Elysia 2 removed the public `app.decorator` accessor, so tokens are minted
+// through a handler context, the same way production code signs them.
+const signerApp = new Elysia()
+  .use(userService)
+  .post("/__sign", ({ jwt, body }) => jwt.sign(body as Record<string, unknown>));
+
+const foreignSignerApp = new Elysia()
+  .use(jwt({ name: "jwt", secret: randomUUID() }))
+  .post("/__sign", ({ jwt, body }) => jwt.sign(body as Record<string, unknown>));
+
+async function sign(
+  payload: unknown,
+  target: Elysia<any, any, any, any, any, any, any, any> = signerApp,
+) {
+  const response = await target.handle(
+    new Request("http://localhost/__sign", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    }),
+  );
+  return response.text();
+}
 
 // tokens the service must reject
-const foreignToken = await new Elysia()
-  .use(jwt({ name: "jwt", secret: randomUUID() }))
-  .decorator.jwt.sign({ id: "42" });
-const expiredToken = await signer.sign({ id: "42", exp: Math.floor(Date.now() / 1000) - 60 });
+const foreignToken = await sign({ id: "42" }, foreignSignerApp);
+const expiredToken = await sign({ id: "42", exp: Math.floor(Date.now() / 1000) - 60 });
 // payload violates the { id: string } schema
-const wrongSchemaToken = await signer.sign({ id: 42 as unknown as string });
+const wrongSchemaToken = await sign({ id: 42 });
 
 function request(path: string, init: RequestInit & { cookie?: string } = {}) {
   const { cookie, headers, ...rest } = init;
@@ -57,7 +78,7 @@ function expectAuthCookieCleared(response: Response) {
 
 describe("auth macro with a valid token", () => {
   test("resolves the token payload as user", async () => {
-    const token = await signer.sign({ id: "42" });
+    const token = await sign({ id: "42" });
 
     const response = await request("/me", { cookie: `auth=${token}` });
 
@@ -66,7 +87,7 @@ describe("auth macro with a valid token", () => {
   });
 
   test("issues tokens that expire after seven days", async () => {
-    const token = await signer.sign({ id: "42" });
+    const token = await sign({ id: "42" });
 
     const user = (await (await request("/me", { cookie: `auth=${token}` })).json()) as {
       exp: number;
@@ -77,7 +98,7 @@ describe("auth macro with a valid token", () => {
   });
 
   test("accepts an optional jobId cookie", async () => {
-    const token = await signer.sign({ id: "42" });
+    const token = await sign({ id: "42" });
 
     const response = await request("/me", { cookie: `auth=${token}; jobId=7` });
 
@@ -85,7 +106,7 @@ describe("auth macro with a valid token", () => {
   });
 
   test("does not touch the auth cookie", async () => {
-    const token = await signer.sign({ id: "42" });
+    const token = await sign({ id: "42" });
 
     const response = await request("/me", { cookie: `auth=${token}` });
 

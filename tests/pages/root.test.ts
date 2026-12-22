@@ -10,6 +10,7 @@ import {
   setCookie,
   setCookieValue,
   setEnv,
+  verifyToken,
 } from "./helpers/app";
 
 let output: ReturnType<typeof captureConsole>;
@@ -30,7 +31,7 @@ function jobsOf(userId: number | string) {
 }
 
 async function userIdOf(response: Response) {
-  const payload = await app.decorator.jwt.verify(setCookieValue(response, "auth") ?? "");
+  const payload = await verifyToken(setCookieValue(response, "auth") ?? "");
   return payload ? payload.id : undefined;
 }
 

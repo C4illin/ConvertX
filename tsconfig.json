@@ -5,6 +5,12 @@
     "target": "ES2021",
     "moduleResolution": "bundler",
     "moduleDetection": "force",
+    // @elysia/html@2.0.0-rc.0 deep-imports "elysia/dist/types", which is not in
+    // elysia's exports map; map it so the plugin's types resolve instead of
+    // collapsing to any. Remove once the plugin imports "elysia/types".
+    "paths": {
+      "elysia/dist/types": ["./node_modules/elysia/dist/types.d.ts"]
+    },
     // "allowImportingTsExtensions": true,
     "outDir": "dist",
     "noEmit": false,
@@ -17,7 +23,6 @@
     "forceConsistentCasingInFileNames": true,
     "allowJs": true,
     // non bun init
-    "plugins": [{ "name": "@kitajs/ts-html-plugin" }],
     "noUncheckedIndexedAccess": true,
     // "noUnusedLocals": true,
     // "noUnusedParameters": true,
