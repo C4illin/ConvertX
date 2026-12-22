@@ -873,6 +873,11 @@ export async function convert(
     extraArgs.push("-ac", "1", "-ar", "8000", "-c:a", "pcm_s16le");
   }
 
+  if (convertTo === "xml") {
+    // FFmpeg infers a WebM DASH manifest from .xml instead of TTML subtitles.
+    extraArgs.push("-f", "ttml");
+  }
+
   if (convertTo.split(".").length > 1) {
     // Support av1.mkv and av1.mp4 and h265.mp4 etc.
     const split = convertTo.split(".");
