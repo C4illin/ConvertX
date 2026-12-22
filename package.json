@@ -20,7 +20,7 @@
     "build:docker": "docker compose build",
     "build": "bun run build:css && bun run build:client && bun run build:js",
     "lint": "npm-run-all 'lint:*'",
-    "lint:tsc": "bun check",
+    "lint:tsc": "bun check -p tsconfig.check.json",
     "lint:knip": "knip",
     "lint:bun": "bun lint --no-script",
     "lint:prettier": "bun fmt --check",

@@ -18,7 +18,11 @@ ignorePatterns = ["public/*.js", "tests/integration/converters/outputs/", "tests
 
 [lint]
 plugins = ["eslint-plugin-better-tailwindcss"]
-ignorePatterns = ["**/public/**/*.js"]
+ignorePatterns = [
+  "**/public/**/*.js",
+  "tests/integration/converters/inputs/",
+  "tests/integration/converters/outputs/",
+]
 typeAware = true
 
 [lint.settings]

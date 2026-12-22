@@ -90,7 +90,7 @@ export function request(path: string, options: RequestOptions = {}) {
     new Request(`http://localhost${path}`, {
       method: options.method ?? (body === undefined ? "GET" : "POST"),
       headers,
-      body,
+      ...(body === undefined ? {} : { body }),
     }),
   );
 }

@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "composite": false,
+    "noEmit": true
+  },
+  "include": ["src", "public", "tests", "package.json"],
+  "exclude": [
+    "dist",
+    "node_modules",
+    "tests/integration/converters/inputs",
+    "tests/integration/converters/outputs"
+  ]
+}
