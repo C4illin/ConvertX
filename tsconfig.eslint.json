@@ -1,7 +1,0 @@
-{
-  "compilerOptions": {
-    "noEmit": true
-  },
-  "extends": "./tsconfig.json",
-  "include": ["src", "public", "tests", "eslint.config.ts", "package.json"]
-}

@@ -41,8 +41,8 @@ test("fails on exec error without logging the output of the failed run", async (
     stderr: "Fake stderr: fail",
   });
 
-  await expect(convert("fail.pdf", "pdf", "ps", "output.ps", undefined, execFile)).rejects.toBe(
-    "error: Error: mock failure",
+  await expect(convert("fail.pdf", "pdf", "ps", "output.ps", undefined, execFile)).rejects.toThrow(
+    new Error("mock failure"),
   );
   expect(output.errors).toEqual([]);
 });

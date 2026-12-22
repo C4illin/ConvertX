@@ -123,17 +123,17 @@ describe("convert", () => {
     mockExecFile = (cmd, args, callback) => callback(new Error("fail"), "", "");
     await expect(
       convert("input.yaml", "yaml", "json", "output.json", undefined, mockExecFile),
-    ).rejects.toMatch(/error: Error: fail/);
+    ).rejects.toThrow(new Error("fail"));
     expect(writes).toEqual([]);
   });
 
   test("should reject if writeFile fails", async () => {
     // @ts-expect-error: property __promisify__ is missing
-    fs.writeFile = (path, data, cb) => cb(new Error("write fail"));
+    fs.writeFile = (path, data, cb) => void cb(new Error("write fail"));
     await expect(
       convert("input.yaml", "yaml", "json", "output.json", undefined, (cmd, args, cb) =>
         cb(null, "output-data", ""),
       ),
-    ).rejects.toMatch(/Failed to write output: Error: write fail/);
+    ).rejects.toThrow(/Failed to write output: Error: write fail/);
   });
 });

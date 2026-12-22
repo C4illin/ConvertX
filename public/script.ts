@@ -51,7 +51,7 @@ dropZone.addEventListener("dragleave", () => {
   dropZone.classList.remove("dragover");
 });
 
-dropZone.addEventListener("drop", async (e: DragEvent) => {
+const handleDrop = (e: DragEvent) => {
   e.preventDefault();
   dropZone.classList.remove("dragover");
 
@@ -66,7 +66,9 @@ dropZone.addEventListener("drop", async (e: DragEvent) => {
     console.log("Handling dropped file:", file.name);
     handleFile(file);
   }
-});
+};
+
+dropZone.addEventListener("drop", handleDrop);
 
 // ── File handling ──────────────────────────────────────────────────────────────
 interface ExtendedFile extends File {
@@ -336,7 +338,7 @@ const uploadFile = (file: File): void => {
 
     let data: { message?: string };
     try {
-      data = JSON.parse(xhr.responseText);
+      data = JSON.parse(xhr.responseText) as { message?: string };
     } catch {
       console.warn("Failed to parse upload response:", xhr.responseText);
       failUpload(file);

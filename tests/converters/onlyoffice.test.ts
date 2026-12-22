@@ -18,16 +18,16 @@ test("calls x2t with the input and target paths", async () => {
 });
 
 test("rejects with stderr when x2t fails", async () => {
-  const { execFile } = createMockExecFile({
-    error: new Error("Command failed: x2t"),
-    stderr: 'DoctRenderer:<result><error code="open" /></result>',
-  });
+  // Node's execFile errors already carry the command and stderr in the message,
+  // and the converter passes the original error through untouched.
+  const error = new Error(
+    'Command failed: x2t in/deck.pptx out/deck.pdf\nDoctRenderer:<result><error code="open" /></result>',
+  );
+  const { execFile } = createMockExecFile({ error });
 
   await expect(
     convert("in/deck.pptx", "pptx", "pdf", "out/deck.pdf", undefined, execFile),
-  ).rejects.toBe(
-    'error: Error: Command failed: x2t\nstderr: DoctRenderer:<result><error code="open" /></result>',
-  );
+  ).rejects.toBe(error);
 });
 
 test("does not offer formats x2t cannot write", () => {

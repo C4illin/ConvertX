@@ -36,7 +36,7 @@ process.env.TZ = "UTC";
 // Pages import uploadsDir/outputDir from src/helpers/paths.ts, whose relative ./data paths
 // would mix test files with real conversions. Provide the constants directly, pointing at
 // the temp directory.
-mock.module("../src/helpers/paths", () => ({
+void mock.module("../src/helpers/paths", () => ({
   uploadsDir: `${join(testRoot, "uploads")}/`,
   outputDir: `${join(testRoot, "output")}/`,
 }));

@@ -15,3 +15,43 @@ sortTailwindcss = false
 sortPackageJson = true
 jsdoc = true
 ignorePatterns = ["public/*.js", "tests/integration/converters/outputs/", "tests/integration/converters/inputs/"]
+
+[lint]
+plugins = ["eslint-plugin-better-tailwindcss"]
+ignorePatterns = [
+  "**/public/**/*.js",
+  "tests/integration/converters/inputs/",
+  "tests/integration/converters/outputs/",
+]
+typeAware = true
+
+[lint.settings]
+"better-tailwindcss" = { entryPoint = "src/main.css" }
+
+[lint.rules]
+"better-tailwindcss/enforce-canonical-classes" = "warn"
+"better-tailwindcss/enforce-consistent-class-order" = "warn"
+"better-tailwindcss/enforce-consistent-line-wrapping" = ["warn", { group = "newLine", printWidth = 100 }]
+"better-tailwindcss/no-concatenated-classes" = "error"
+"better-tailwindcss/no-conflicting-classes" = "error"
+"better-tailwindcss/no-deprecated-classes" = "warn"
+"better-tailwindcss/no-duplicate-classes" = "warn"
+"better-tailwindcss/no-unnecessary-whitespace" = "warn"
+"better-tailwindcss/no-unknown-classes" = [
+  "warn",
+  { ignore = [
+    '^group(?:\/(\S*))?$',
+    '^peer(?:\/(\S*))?$',
+    "select_container",
+    "convert_to_popup",
+    "convert_to_group",
+    "target",
+    "convert_to_target",
+    "job-details-toggle",
+  ] },
+]
+
+# runtime crashes fail a test
+[[lint.overrides]]
+files = ["tests/**"]
+rules = { "@typescript-eslint/no-unnecessary-type-assertion" = "off" }

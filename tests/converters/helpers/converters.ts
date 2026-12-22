@@ -70,20 +70,20 @@ export async function runConvertSuccessTest(convertFn: ConvertFnWithExecFile) {
 }
 
 export async function runConvertFailTest(convertFn: ConvertFnWithExecFile) {
-  const failures: [error: unknown, expected: RegExp][] = [
-    [new Error("Test error"), /error: Error: Test error/],
+  const failures: unknown[] = [
+    new Error("Test error"),
     // non-standard error object lacking a 'message' property
-    [{ notMessage: true }, /error:/i],
+    { notMessage: true },
     // non-object error (e.g., a string)
-    ["string error", /error:/i],
+    "string error",
   ];
 
-  for (const [error, expected] of failures) {
+  for (const error of failures) {
     const { execFile } = createMockExecFile({ error: error as Error });
 
     await expect(
       convertFn("input.obj", "obj", "stl", "output.stl", undefined, execFile),
-    ).rejects.toMatch(expected);
+    ).rejects.toBe(error);
   }
 }
 

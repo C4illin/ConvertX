@@ -103,23 +103,13 @@ describe("convert", () => {
     },
   );
 
-  test("should reject if execFile returns an error", async () => {
-    const { execFile } = createMockExecFile({
-      error: new Error("fail"),
-      stderr: "stderr output",
-    });
+  test("should reject with the original error if execFile returns an error", async () => {
+    const error = new Error("fail");
+    const { execFile } = createMockExecFile({ error });
 
     await expect(
       convert("input.png", "png", "svg", "output.svg", undefined, execFile),
-    ).rejects.toBe("error: Error: fail\nstderr: stderr output");
-  });
-
-  test("should omit the stderr suffix from the rejection when stderr is empty", async () => {
-    const { execFile } = createMockExecFile({ error: new Error("fail") });
-
-    await expect(
-      convert("input.png", "png", "svg", "output.svg", undefined, execFile),
-    ).rejects.toBe("error: Error: fail");
+    ).rejects.toBe(error);
   });
 
   test("should log stdout and stderr of a successful run", async () => {

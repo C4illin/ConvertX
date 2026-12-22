@@ -75,7 +75,7 @@ export function convert(
     // random, while the prebuilt font cache works every time.
     execFile("x2t", [filePath, targetPath], (error, stdout, stderr) => {
       if (error) {
-        reject(`error: ${error}${stderr ? `\nstderr: ${stderr}` : ""}`);
+        reject(error);
         return;
       }
 

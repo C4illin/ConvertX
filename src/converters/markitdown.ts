@@ -37,7 +37,7 @@ export async function convert(
   return new Promise((resolve, reject) => {
     execFile("markitdown", [filePath, "-o", targetPath], (err, stdout, stderr) => {
       if (err) {
-        reject(`markitdown error: ${err}`);
+        reject(err);
         return;
       }
 
