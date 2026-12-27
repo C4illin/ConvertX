@@ -22,7 +22,7 @@ describe("eden app composition", () => {
   test("GET /healthcheck returns ok", async () => {
     const res = await app.handle(new Request("http://localhost/healthcheck"));
     expect(res.status).toBe(200);
-    const body = await res.json();
+    const body = (await res.json()) as { status: string };
     expect(body.status).toBe("ok");
   });
 

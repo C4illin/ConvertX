@@ -32,7 +32,8 @@ export function convert(
   return new Promise((resolve, reject) => {
     execFile(tool, [filePath, targetPath], (error, stdout, stderr) => {
       if (error) {
-        reject(`error: ${error}`);
+        reject(error);
+        return;
       }
 
       if (stdout) {

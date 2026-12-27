@@ -23,6 +23,9 @@
     "gcc",
     "markitdown"
   ],
+  "exclude": ["binaries"],
+  "ignore": ["tests/integration/converters/inputs/**"],
+  "ignoreDependencies": ["eslint-plugin-better-tailwindcss"],
   "tailwind": {
     "entry": ["src/main.css"]
   }

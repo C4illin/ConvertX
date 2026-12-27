@@ -20,7 +20,7 @@ export function convert(
   return new Promise((resolve, reject) => {
     execFile("ddjvu", [`-format=${convertTo}`, filePath, targetPath], (error, stdout, stderr) => {
       if (error) {
-        reject(`error: ${error}${stderr ? `\nstderr: ${stderr}` : ""}`);
+        reject(error);
         return;
       }
 

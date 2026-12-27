@@ -145,7 +145,8 @@ export function convert(
   return new Promise((resolve, reject) => {
     execFile("pandoc", args, (error, stdout, stderr) => {
       if (error) {
-        reject(`error: ${error}`);
+        reject(error);
+        return;
       }
 
       if (stdout) {

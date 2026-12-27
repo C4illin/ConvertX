@@ -134,7 +134,9 @@ describe("history.ts", () => {
         deleteBtn().click();
         await Bun.sleep(20);
 
-        const sizes = env.fetchCalls.map((c) => JSON.parse(c.body!).jobIds.length);
+        const sizes = env.fetchCalls.map(
+          (c) => (JSON.parse(c.body!) as { jobIds: unknown[] }).jobIds.length,
+        );
         expect(sizes).toEqual([100, 100, 50]);
         expect(alerts).toEqual(["Successfully deleted 3 job(s)."]);
       });

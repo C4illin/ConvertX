@@ -28,7 +28,7 @@ export async function convert(
   return new Promise((resolve, reject) => {
     const childProcess = execFile("dasel", args, (error, stdout, stderr) => {
       if (error) {
-        reject(`error: ${error}`);
+        reject(error);
         return;
       }
 
@@ -38,7 +38,7 @@ export async function convert(
 
       fs.writeFile(targetPath, stdout, (err: NodeJS.ErrnoException | null) => {
         if (err) {
-          reject(`Failed to write output: ${err}`);
+          reject(new Error(`Failed to write output: ${err}`));
         } else {
           resolve("Done");
         }

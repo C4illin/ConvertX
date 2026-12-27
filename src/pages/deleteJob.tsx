@@ -4,7 +4,8 @@ import { Elysia, t } from "elysia";
 
 import db from "../db/db";
 import { Jobs } from "../db/types";
-import { outputDir, uploadsDir, WEBROOT } from "../helpers/env";
+import { WEBROOT } from "../helpers/env";
+import { outputDir, uploadsDir } from "../helpers/paths";
 import { userService } from "./user";
 
 export const deleteJob = new Elysia()
@@ -13,7 +14,7 @@ export const deleteJob = new Elysia()
   // Browsers automatically follow GET links, which can lead to silent data deletion.
   .post(
     "/delete/:jobId",
-    async ({ params, redirect, user }) => {
+    ({ params, redirect, user }) => {
       const job = db
         .query("SELECT * FROM jobs WHERE user_id = ? AND id = ?")
         .as(Jobs)
@@ -43,7 +44,7 @@ export const deleteJob = new Elysia()
   )
   .post(
     "/delete-multiple",
-    async ({ body, user, set }) => {
+    ({ body, user, set }) => {
       const { jobIds } = body;
 
       if (!Array.isArray(jobIds) || jobIds.length === 0) {

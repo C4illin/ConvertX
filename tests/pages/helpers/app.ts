@@ -6,14 +6,13 @@ import { Elysia } from "elysia";
 import * as realEnvModule from "../../../src/helpers/env";
 
 if (!process.env.CONVERTX_TEST_ROOT) {
-  // Without tests/preload.ts the pages would import src/index.tsx (starting the server)
-  // and write into ./data next to real conversions.
+  // Without tests/preload.ts the pages would write into ./data next to real conversions.
   throw new Error("Page tests must run via `bun test` so that tests/preload.ts is loaded.");
 }
 
 // dynamic imports ensure that the guard above runs before any page module is loaded
 const { default: db } = await import("../../../src/db/db");
-const { uploadsDir, outputDir } = await import("../../../src/index");
+const { uploadsDir, outputDir } = await import("../../../src/helpers/paths");
 const userPage = await import("../../../src/pages/user");
 const { root } = await import("../../../src/pages/root");
 const { upload } = await import("../../../src/pages/upload");
@@ -52,11 +51,11 @@ type Env = typeof realEnvModule;
 const realEnv: Env = { ...realEnvModule };
 
 export function setEnv(overrides: Partial<Env>) {
-  mock.module("../../../src/helpers/env", () => ({ ...realEnv, ...overrides }));
+  void mock.module("../../../src/helpers/env", () => ({ ...realEnv, ...overrides }));
 }
 
 export function resetEnv() {
-  mock.module("../../../src/helpers/env", () => realEnv);
+  void mock.module("../../../src/helpers/env", () => realEnv);
 }
 
 // --- requests --------------------------------------------------------------------
@@ -91,7 +90,7 @@ export function request(path: string, options: RequestOptions = {}) {
     new Request(`http://localhost${path}`, {
       method: options.method ?? (body === undefined ? "GET" : "POST"),
       headers,
-      body,
+      ...(body === undefined ? {} : { body }),
     }),
   );
 }
@@ -171,6 +170,17 @@ export async function waitFor(condition: () => boolean, timeoutMs = 5000) {
 // the first account is registered. Until then almost every page redirects to /setup.
 // Walk through the setup once, like a fresh installation, and keep the responses for
 // tests/pages/firstRun.test.ts; every other test then starts from a configured instance.
+//
+// bun re-evaluates this module after every mock.module() call (setEnv), so a test file can
+// import a fresh copy at any point. Anything a test could observe must therefore live on
+// globalThis: a fresh copy would find FIRST_RUN = false and record nothing, and would mint
+// new random account passwords while the database still holds the first copy's hash.
+const globalState = globalThis as {
+  __convertxFirstRun?: ReturnType<typeof walkThroughFirstRun>;
+  __convertxFirstAccount?: { email: string; password: string };
+  __convertxSecondAccount?: { email: string; password: string };
+};
+
 type Snapshot = { status: number; location: string | null; cookies: string[]; body: string };
 
 async function snapshot(response: Promise<Response>): Promise<Snapshot> {
@@ -183,28 +193,30 @@ async function snapshot(response: Promise<Response>): Promise<Snapshot> {
   };
 }
 
-export const FIRST_ACCOUNT = { email: "first@example.com", password: crypto.randomUUID() };
-export const SECOND_ACCOUNT = { email: "second@example.com", password: crypto.randomUUID() };
+export const FIRST_ACCOUNT = (globalState.__convertxFirstAccount ??= {
+  email: "first@example.com",
+  password: crypto.randomUUID(),
+});
+export const SECOND_ACCOUNT = (globalState.__convertxSecondAccount ??= {
+  email: "second@example.com",
+  password: crypto.randomUUID(),
+});
 
 async function walkThroughFirstRun() {
-  // the first account must not depend on open registration
-  setEnv({ ACCOUNT_REGISTRATION: false });
-  try {
-    return {
-      setup: await snapshot(request("/setup")),
-      login: await snapshot(request("/login")),
-      home: await snapshot(request("/")),
-      register: await snapshot(request("/register", { form: FIRST_ACCOUNT })),
-      setupAfterwards: await snapshot(request("/setup")),
-      registerAfterwards: await snapshot(request("/register", { form: SECOND_ACCOUNT })),
-    };
-  } finally {
-    resetEnv();
+  if (!userPage.FIRST_RUN) return undefined;
+
+  const recorded = {
+    setup: await snapshot(request("/setup")),
+    login: await snapshot(request("/login")),
+    home: await snapshot(request("/")),
+    register: await snapshot(request("/register", { form: FIRST_ACCOUNT })),
+    setupAfterwards: await snapshot(request("/setup")),
+    registerAfterwards: await snapshot(request("/register", { form: SECOND_ACCOUNT })),
+  };
+  if (userPage.FIRST_RUN) {
+    throw new Error("Registering the first account did not complete the first run");
   }
+  return recorded;
 }
 
-export const firstRun = userPage.FIRST_RUN ? await walkThroughFirstRun() : undefined;
-
-if (userPage.FIRST_RUN) {
-  throw new Error("Registering the first account did not complete the first run");
-}
+export const firstRun = await (globalState.__convertxFirstRun ??= walkThroughFirstRun());

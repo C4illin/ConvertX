@@ -5,7 +5,8 @@ import { Elysia, t } from "elysia";
 import sanitize from "sanitize-filename";
 
 import db from "../db/db";
-import { uploadsDir, WEBROOT } from "../helpers/env";
+import { WEBROOT } from "../helpers/env";
+import { uploadsDir } from "../helpers/paths";
 import { userService } from "./user";
 
 export const deleteFile = new Elysia().use(userService).post(

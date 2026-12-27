@@ -5,7 +5,7 @@ import type { ExecFileFn } from "../../src/converters/types";
 
 function requireDefined<T>(value: T, msg: string): NonNullable<T> {
   if (value === undefined || value === null) throw new Error(msg);
-  return value as NonNullable<T>;
+  return value;
 }
 
 // --- capture/inspect execFile calls -----------------------------------------
@@ -162,7 +162,7 @@ test("rejects when execFile returns an error", async () => {
   behavior = { kind: "error", message: "convert failed", stderr: "oops" };
   await expect(
     convert("in.txt", "txt", "docx", "out/out.docx", undefined, mockExecFile),
-  ).rejects.toMatch(/error: Error: convert failed/);
+  ).rejects.toThrow(new Error("convert failed"));
 });
 
 // --- logging behavior --------------------------------------------------------
@@ -194,15 +194,16 @@ test("logs both stdout and stderr when both are present", async () => {
   expect(errors).toContain("stderr: beta");
 });
 
-test("logs stderr on exec error as well", async () => {
+test("does not log stderr on exec error", async () => {
   behavior = { kind: "error", message: "boom", stderr: "EPIPE" };
 
   await expect(
     convert("in.txt", "txt", "docx", "out/out.docx", undefined, mockExecFile),
-  ).rejects.toMatch(/error: Error: boom/);
+  ).rejects.toThrow(new Error("boom"));
 
-  // The callback still provided stderr; your implementation logs it before settling
-  expect(errors).toContain("stderr: EPIPE");
+  // Failed runs log nothing at converter level; the caller logs the error,
+  // whose message already contains the command and stderr.
+  expect(errors).toEqual([]);
 });
 
 // --- spreadsheet (calc) conversions ------------------------------------------

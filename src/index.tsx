@@ -8,6 +8,7 @@ import db from "./db/db";
 import { Jobs } from "./db/types";
 import { createEdenClient, type EdenAppClient } from "./eden";
 import { AUTO_DELETE_EVERY_N_HOURS, WEBROOT } from "./helpers/env";
+import { outputDir, uploadsDir } from "./helpers/paths";
 import "./helpers/printVersions";
 import { getLandlockRunnerPath, isSandboxAvailable } from "./helpers/sandbox";
 import { scheduleDelayed, ScheduledTask } from "./helpers/scheduleDelayed";
@@ -23,9 +24,6 @@ import { results } from "./pages/results";
 import { root } from "./pages/root";
 import { upload } from "./pages/upload";
 import { user } from "./pages/user";
-
-export const uploadsDir = "./data/uploads/";
-export const outputDir = "./data/output/";
 
 // Re-export the composed app type so consumers can use @elysiajs/eden for type-safe clients.
 export type { App } from "./eden";
@@ -91,7 +89,7 @@ const serverUrl = () => {
 console.log(`🦊 Elysia is running at ${serverUrl()}`);
 
 // Create an Eden client for type-safe server-side API access and testing.
-export const eden = createEdenClient(serverUrl()) as EdenAppClient;
+export const eden: EdenAppClient = createEdenClient(serverUrl());
 
 if (isSandboxAvailable()) {
   console.log(`🔒 Landlock sandbox: ENABLED (${getLandlockRunnerPath()})`);
@@ -150,5 +148,5 @@ const handleShutdown = async () => {
   }
 };
 
-process.on("SIGINT", handleShutdown);
-process.on("SIGTERM", handleShutdown);
+process.on("SIGINT", () => void handleShutdown());
+process.on("SIGTERM", () => void handleShutdown());
