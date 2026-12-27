@@ -9,11 +9,11 @@ export type ExecFileCallback = (err: Error | null, stdout: string, stderr: strin
 export type ExecFileFn = (
   cmd: string,
   args: string[],
-  ...argsOrOptions:
-    [callback: ExecFileCallback] | [options: ExecFileOptions, callback: ExecFileCallback]
+  callback: ExecFileCallback,
+  options?: ExecFileOptions,
 ) => ChildProcess | void;
 
-export const defaultExecFile: ExecFileFn = execFileOriginal as unknown as ExecFileFn;
+export const defaultExecFile: ExecFileFn = execFileOriginal;
 
 export type ConvertFnWithExecFile = (
   filePath: string,

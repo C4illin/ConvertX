@@ -71,7 +71,7 @@ test("createSandboxedExec sets TMPDIR and HOME in environment", async () => {
   rmSync(testDir, { recursive: true, force: true });
 });
 
-test("createSandboxedExec handles SANDBOX_STRICT when runner is missing", async () => {
+test("createSandboxedExec handles SANDBOX_STRICT when runner is missing", () => {
   process.env.SANDBOX_DISABLED = "true";
   process.env.SANDBOX_STRICT = "true";
 
@@ -87,7 +87,8 @@ test("createSandboxedExec handles SANDBOX_STRICT when runner is missing", async 
   });
 
   expect(errorCaptured).not.toBeNull();
-  expect(errorCaptured?.message).toContain("SANDBOX_STRICT is enabled");
+  // TS cannot track the assignment inside the callback, so assert the type here.
+  expect((errorCaptured as Error | null)?.message).toContain("SANDBOX_STRICT is enabled");
 });
 
 test("createSandboxedExec passes options before callback correctly", async () => {

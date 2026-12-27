@@ -6,7 +6,7 @@ import sanitize from "sanitize-filename";
 import { getTargetsForConverter, handleConvert } from "../converters/main";
 import db from "../db/db";
 import { Jobs } from "../db/types";
-import { outputDir, uploadsDir, WEBROOT } from "../helpers/env";
+import { WEBROOT } from "../helpers/env";
 import { normalizeFiletype } from "../helpers/normalizeFiletype";
 import { outputDir, uploadsDir } from "../helpers/paths";
 import { userService } from "./user";

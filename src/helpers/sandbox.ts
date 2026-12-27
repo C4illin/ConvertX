@@ -6,7 +6,7 @@ import {
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 
-import type { ExecFileCallback, ExecFileFn } from "../converters/types";
+import type { ExecFileCallback } from "../converters/types";
 
 export interface SandboxConfig {
   inputDir: string;
@@ -66,8 +66,22 @@ export function isSandboxAvailable(): boolean {
 
 const DEFAULT_SYSTEM_RO = "/usr:/lib:/lib64:/bin:/sbin:/etc:/proc:/var";
 
+/**
+ * A sandboxed execFile accepts both call forms at runtime: (cmd, args, callback) and (cmd, args,
+ * options, callback). It is assignable to ExecFileFn via the first overload.
+ */
+export interface SandboxedExecFn {
+  (cmd: string, args: string[], callback: ExecFileCallback): ChildProcess | void;
+  (
+    cmd: string,
+    args: string[],
+    options: ExecFileOptions,
+    callback: ExecFileCallback,
+  ): ChildProcess | void;
+}
+
 /** Create a sandboxed execFile function configured for a specific conversion job. */
-export function createSandboxedExec(config: SandboxConfig): ExecFileFn {
+export function createSandboxedExec(config: SandboxConfig): SandboxedExecFn {
   const runnerPath = getLandlockRunnerPath();
   const isStrict = process.env.SANDBOX_STRICT === "true";
 
@@ -166,7 +180,7 @@ export function createSandboxedExec(config: SandboxConfig): ExecFileFn {
         f: ExecFileCallback,
       ) => ChildProcess
     )(runnerPath, runnerArgs, sandboxedOptions, cb);
-  }) as unknown as ExecFileFn;
+  }) as unknown as SandboxedExecFn;
 
   return sandboxedExec;
 }

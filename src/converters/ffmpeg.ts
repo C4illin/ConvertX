@@ -1,11 +1,20 @@
+import { type ChildProcess, type ExecFileOptions } from "node:child_process";
+
+import { defaultExecFile, ExecFileFn } from "./types";
+
 // ffmpeg streams continuous progress to stderr, so a long conversion overflows
 // execFile's 1 MB default maxBuffer and fails with "stderr maxBuffer length
 // exceeded" (issue #565). Raise it well above that. The options object must be
 // passed before the callback: execFile ignores an options argument placed after
-// the callback.
+// the callback, which is why the shared ExecFileFn type cannot carry it.
 const FFMPEG_MAX_BUFFER = 1024 * 1024 * 64; // 64 MB
 
-import { defaultExecFile, ExecFileFn } from "./types";
+type FfmpegExecFile = (
+  cmd: string,
+  args: string[],
+  options: ExecFileOptions,
+  callback: (err: Error | null, stdout: string, stderr: string) => void,
+) => ChildProcess | void;
 
 const imageInputs = [
   "alias_pix",
@@ -822,7 +831,7 @@ export async function convert(
   convertTo: string,
   targetPath: string,
   options?: unknown,
-  execFile: ExecFileFn = defaultExecFile, // to make it mockable
+  execFile: ExecFileFn | FfmpegExecFile = defaultExecFile, // to make it mockable
 ): Promise<string> {
   let extraArgs: string[] = [];
   let message = "Done";
@@ -896,7 +905,7 @@ export async function convert(
     : [];
 
   return new Promise((resolve, reject) => {
-    execFile(
+    (execFile as FfmpegExecFile)(
       "ffmpeg",
       [...ffmpegArgs, "-i", filePath, ...ffmpegOutputArgs, ...extraArgs, targetPath],
       { maxBuffer: FFMPEG_MAX_BUFFER },
