@@ -4,6 +4,10 @@ COPY package.json bun.lock /app/
 RUN bun install --frozen-lockfile
 COPY . .
 
+RUN apt-get update && \
+  apt-get install -y --no-install-recommends gcc libc6-dev && \
+  rm -rf /var/lib/apt/lists/*
+
 RUN bun run build:bin
 
 FROM debian:testing-slim AS release
@@ -24,6 +28,7 @@ RUN apt-get update && apt-get install -y \
   djvulibre-bin \
   dvisvgm \
   ffmpeg \
+  fonts-liberation \
   ghostscript \
   gosu \
   graphicsmagick \
@@ -101,7 +106,7 @@ RUN ARCH=$(uname -m) && \
 # docbuilder is only run once here, to build the font cache x2t needs for PDF.
 RUN ARCH=$(uname -m) && \
   curl -L -o /tmp/onlyoffice.tar.xz "https://github.com/ONLYOFFICE/DocumentBuilder/releases/download/v10.0.0/onlyoffice-documentbuilder-linux-${ARCH}.tar.xz" && \
-  tar -xJf /tmp/onlyoffice.tar.xz -C / opt/onlyoffice/documentbuilder && \
+  tar -xJf /tmp/onlyoffice.tar.xz -C /opt/onlyoffice/documentbuilder && \
   ln -s /opt/onlyoffice/documentbuilder/x2t /usr/local/bin/x2t && \
   touch /tmp/empty.docbuilder && \
   /opt/onlyoffice/documentbuilder/docbuilder --check-fonts /tmp/empty.docbuilder && \
@@ -109,6 +114,7 @@ RUN ARCH=$(uname -m) && \
 
 COPY --from=base /app/public/ /app/public/
 COPY --from=base /app/dist/convertx /app/convertx
+COPY --from=base /app/bin/landlock-runner /usr/local/bin/landlock-runner
 
 # COPY . .
 RUN mkdir data
@@ -119,6 +125,7 @@ RUN chmod +x /entrypoint.sh
 EXPOSE 3000/tcp
 # used for calibre
 ENV QTWEBENGINE_CHROMIUM_FLAGS="--no-sandbox"
+ENV SANDBOX_STRICT="true"
 ENV NODE_ENV=production
 ENTRYPOINT [ "/entrypoint.sh" ]
 CMD [ "/app/convertx" ]

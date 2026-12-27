@@ -10,6 +10,7 @@ import { createEdenClient, type EdenAppClient } from "./eden";
 import { AUTO_DELETE_EVERY_N_HOURS, WEBROOT } from "./helpers/env";
 import { outputDir, uploadsDir } from "./helpers/paths";
 import "./helpers/printVersions";
+import { getLandlockRunnerPath, isSandboxAvailable } from "./helpers/sandbox";
 import { scheduleDelayed, ScheduledTask } from "./helpers/scheduleDelayed";
 import { chooseConverter } from "./pages/chooseConverter";
 import { convert } from "./pages/convert";
@@ -89,6 +90,14 @@ console.log(`🦊 Elysia is running at ${serverUrl()}`);
 
 // Create an Eden client for type-safe server-side API access and testing.
 export const eden: EdenAppClient = createEdenClient(serverUrl());
+
+if (isSandboxAvailable()) {
+  console.log(`🔒 Landlock sandbox: ENABLED (${getLandlockRunnerPath()})`);
+} else if (process.env.SANDBOX_STRICT === "true") {
+  console.warn("⚠️ Landlock sandbox: STRICT mode enabled but runner unavailable!");
+} else {
+  console.log("ℹ️ Landlock sandbox: NOT AVAILABLE (running unsandboxed)");
+}
 
 const MILLISECONDS_PER_HOUR = 60 * 60 * 1000;
 const autoDeleteIntervalMs = AUTO_DELETE_EVERY_N_HOURS * MILLISECONDS_PER_HOUR;

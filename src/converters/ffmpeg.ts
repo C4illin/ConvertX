@@ -1,8 +1,6 @@
-import {
-  type ChildProcess,
-  execFile as execFileOriginal,
-  type ExecFileOptions,
-} from "node:child_process";
+import { type ChildProcess, type ExecFileOptions } from "node:child_process";
+
+import { defaultExecFile, ExecFileFn } from "./types";
 
 // ffmpeg streams continuous progress to stderr, so a long conversion overflows
 // execFile's 1 MB default maxBuffer and fails with "stderr maxBuffer length
@@ -833,7 +831,7 @@ export async function convert(
   convertTo: string,
   targetPath: string,
   options?: unknown,
-  execFile: FfmpegExecFile = execFileOriginal as FfmpegExecFile, // to make it mockable
+  execFile: ExecFileFn | FfmpegExecFile = defaultExecFile, // to make it mockable
 ): Promise<string> {
   let extraArgs: string[] = [];
   let message = "Done";
@@ -907,7 +905,7 @@ export async function convert(
     : [];
 
   return new Promise((resolve, reject) => {
-    execFile(
+    (execFile as FfmpegExecFile)(
       "ffmpeg",
       [...ffmpegArgs, "-i", filePath, ...ffmpegOutputArgs, ...extraArgs, targetPath],
       { maxBuffer: FFMPEG_MAX_BUFFER },
