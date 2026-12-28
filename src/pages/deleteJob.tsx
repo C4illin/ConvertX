@@ -14,7 +14,10 @@ export const deleteJob = new Elysia()
   // Browsers automatically follow GET links, which can lead to silent data deletion.
   .post(
     "/delete/:jobId",
-    ({ params, redirect, user }) => {
+    {
+      auth: true,
+    },
+    async ({ params, redirect, user }) => {
       const job = db
         .query("SELECT * FROM jobs WHERE user_id = ? AND id = ?")
         .as(Jobs)
@@ -38,13 +41,16 @@ export const deleteJob = new Elysia()
       db.query("DELETE FROM jobs WHERE id = ?").run(job.id);
       return redirect(`${WEBROOT}/history`, 302);
     },
-    {
-      auth: true,
-    },
   )
   .post(
     "/delete-multiple",
-    ({ body, user, set }) => {
+    {
+      auth: true,
+      body: t.Object({
+        jobIds: t.Array(t.String(), { maxItems: 100 }),
+      }),
+    },
+    async ({ body, user, set }) => {
       const { jobIds } = body;
 
       if (!Array.isArray(jobIds) || jobIds.length === 0) {
@@ -109,11 +115,5 @@ export const deleteJob = new Elysia()
         failed: results.failed.length,
         details: results,
       };
-    },
-    {
-      auth: true,
-      body: t.Object({
-        jobIds: t.Array(t.String(), { maxItems: 100 }),
-      }),
     },
   );

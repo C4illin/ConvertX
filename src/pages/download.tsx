@@ -16,6 +16,9 @@ export const download = new Elysia()
   .use(userService)
   .get(
     "/download/:userId/:jobId/:fileName",
+    {
+      auth: true,
+    },
     async ({ params, redirect, set, user }) => {
       const userId = user.id;
       const job = await db
@@ -38,12 +41,12 @@ export const download = new Elysia()
 
       return file;
     },
-    {
-      auth: true,
-    },
   )
   .get(
     "/archive/:jobId",
+    {
+      auth: true,
+    },
     async ({ params, redirect, user }) => {
       const userId = user.id;
       const job = await db
@@ -92,8 +95,5 @@ export const download = new Elysia()
       }
       await archiveBuild;
       return Bun.file(outputTar);
-    },
-    {
-      auth: true,
     },
   );

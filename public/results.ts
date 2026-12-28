@@ -1,7 +1,7 @@
 // Results page logic — monitors conversion progress via polling.
 // Loaded as a <script> tag on the results page.
 
-import { edenFetch } from "@elysiajs/eden";
+import { edenFetch } from "@elysia/eden";
 
 import type { App } from "../src";
 

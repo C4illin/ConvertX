@@ -13,6 +13,13 @@ import { userService } from "./user";
 
 export const convert = new Elysia().use(userService).post(
   "/convert",
+  {
+    body: t.Object({
+      convert_to: t.String(),
+      file_names: t.String(),
+    }),
+    auth: true,
+  },
   async ({ body, redirect, jwt, cookie: { auth, jobId } }) => {
     if (!auth?.value) {
       return redirect(`${WEBROOT}/login`, 302);
@@ -102,12 +109,5 @@ export const convert = new Elysia().use(userService).post(
 
     // Redirect the client immediately
     return redirect(`${WEBROOT}/results/${jobId.value}`, 302);
-  },
-  {
-    body: t.Object({
-      convert_to: t.String(),
-      file_names: t.String(),
-    }),
-    auth: true,
   },
 );

@@ -18,6 +18,9 @@ import { userService } from "./user";
 
 export const history = new Elysia().use(userService).get(
   "/history",
+  {
+    auth: true,
+  },
   async ({ redirect, user }) => {
     if (HIDE_HISTORY) {
       return redirect(`${WEBROOT}/`, 302);
@@ -246,8 +249,5 @@ export const history = new Elysia().use(userService).get(
         </>
       </BaseHtml>
     );
-  },
-  {
-    auth: true,
   },
 );

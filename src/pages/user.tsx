@@ -282,6 +282,7 @@ export const user = new Elysia()
   })
   .post(
     "/register",
+    { body: "signIn" },
     async ({ body: { email, password }, set, redirect, jwt, cookie: { auth } }) => {
       if (!ACCOUNT_REGISTRATION && !FIRST_RUN) {
         return redirect(`${WEBROOT}/login`, 302);
@@ -333,32 +334,28 @@ export const user = new Elysia()
 
       return redirect(`${WEBROOT}/`, 302);
     },
-    { body: "signIn" },
   )
-  .get(
-    "/login",
-    async ({ jwt, redirect, cookie: { auth } }) => {
-      if (FIRST_RUN) {
-        return redirect(`${WEBROOT}/setup`, 302);
+  .get("/login", { cookie: "optionalSession" }, async ({ jwt, redirect, cookie: { auth } }) => {
+    if (FIRST_RUN) {
+      return redirect(`${WEBROOT}/setup`, 302);
+    }
+
+    // if already logged in, redirect to home
+    if (auth?.value) {
+      const user = await jwt.verify(auth.value);
+
+      if (user) {
+        return redirect(`${WEBROOT}/`, 302);
       }
 
-      // if already logged in, redirect to home
-      if (auth?.value) {
-        const user = await jwt.verify(auth.value);
+      auth.remove();
+    }
 
-        if (user) {
-          return redirect(`${WEBROOT}/`, 302);
-        }
-
-        auth.remove();
-      }
-
-      return <LoginPage />;
-    },
-    { body: "signIn", cookie: "optionalSession" },
-  )
+    return <LoginPage />;
+  })
   .post(
     "/login",
+    { body: "signIn" },
     async function handler({ body, set, redirect, jwt, cookie: { auth } }) {
       const existingUser = db.query("SELECT * FROM users WHERE email = ?").as(User).get(body.email);
 
@@ -396,7 +393,6 @@ export const user = new Elysia()
 
       return redirect(`${WEBROOT}/`, 302);
     },
-    { body: "signIn" },
   )
   .get("/logoff", ({ redirect, cookie: { auth } }) => {
     if (auth?.value) {
@@ -414,6 +410,9 @@ export const user = new Elysia()
   })
   .get(
     "/account",
+    {
+      auth: true,
+    },
     async ({ user, redirect }) => {
       if (!user) {
         return redirect(`${WEBROOT}/`, 302);
@@ -427,12 +426,17 @@ export const user = new Elysia()
 
       return <AccountPage email={userData.email} />;
     },
-    {
-      auth: true,
-    },
   )
   .post(
     "/account",
+    {
+      body: t.Object({
+        email: t.MaybeEmpty(t.String()),
+        newPassword: t.MaybeEmpty(t.String()),
+        password: t.String(),
+      }),
+      cookie: "session",
+    },
     async function handler({ body, set, redirect, jwt, cookie: { auth } }) {
       if (!auth?.value) {
         return redirect(`${WEBROOT}/login`, 302);
@@ -486,13 +490,5 @@ export const user = new Elysia()
       }
 
       return redirect(`${WEBROOT}/`, 302);
-    },
-    {
-      body: t.Object({
-        email: t.MaybeEmpty(t.String()),
-        newPassword: t.MaybeEmpty(t.String()),
-        password: t.String(),
-      }),
-      cookie: "session",
     },
   );

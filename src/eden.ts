@@ -1,11 +1,11 @@
 // Typed Elysia app + Eden client for type-safe clientside API access.
 // This module composes all routes into a single Elysia instance so that
-// @elysiajs/eden can generate fully typed client methods from them.
+// @elysia/eden can generate fully typed client methods from them.
 
-import { edenFetch } from "@elysiajs/eden";
-import { html } from "@elysiajs/html";
+import { edenFetch } from "@elysia/eden";
 import { Elysia } from "elysia";
 
+import { html } from "./helpers/htmlPlugin";
 import { chooseConverter } from "./pages/chooseConverter";
 import { convert } from "./pages/convert";
 import { deleteFile } from "./pages/deleteFile";
