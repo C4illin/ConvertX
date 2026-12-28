@@ -18,10 +18,10 @@ export const chooseConverter = new Elysia()
         <>
           <article
             class={`
-            convert_to_popup absolute z-2 m-0 hidden h-[50vh] max-h-[50vh] w-full flex-col
-            overflow-x-hidden overflow-y-auto rounded-sm bg-neutral-800
-            sm:h-[30vh]
-          `}
+              convert_to_popup absolute z-2 m-0 hidden h-[50vh] max-h-[50vh] w-full flex-col
+              overflow-x-hidden overflow-y-auto rounded-sm bg-neutral-800
+              sm:h-[30vh]
+            `}
           >
             {Object.entries(possibleTargets).map(([converter, targets]) => (
               <article
@@ -37,9 +37,9 @@ export const chooseConverter = new Elysia()
                       // https://stackoverflow.com/questions/121499/when-a-blur-event-occurs-how-can-i-find-out-which-element-focus-went-to#comment82388679_33325953
                       tabindex={0}
                       class={`
-                      target rounded-sm bg-neutral-700 p-1 text-base
-                      hover:bg-neutral-600
-                    `}
+                        target rounded-sm bg-neutral-700 p-1 text-base
+                        hover:bg-neutral-600
+                      `}
                       data-value={`${target},${converter}`}
                       data-target={target}
                       data-converter={converter}

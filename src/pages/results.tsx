@@ -188,9 +188,9 @@ export const results = new Elysia()
           />
           <main
             class={`
-                w-full flex-1 px-2
-                sm:px-4
-              `}
+              w-full flex-1 px-2
+              sm:px-4
+            `}
           >
             <ResultsArticle job={job} files={files} outputPath={outputPath} />
           </main>
