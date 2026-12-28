@@ -2,6 +2,14 @@ import { execFile as execFileOriginal } from "node:child_process";
 
 import { ExecFileFn } from "./types";
 
+// xelatex can print a warning for every character a font lacks, and pandoc passes them on, so a
+// long document overflows execFile's 1 MB default maxBuffer and fails with "stderr maxBuffer
+// length exceeded" (issue #538). Same limit as the ffmpeg converter.
+const PANDOC_MAX_BUFFER = 1024 * 1024 * 64; // 64 MB
+
+const execPandoc: ExecFileFn = (cmd, args, callback) =>
+  execFileOriginal(cmd, args, { maxBuffer: PANDOC_MAX_BUFFER }, callback);
+
 export const properties = {
   from: {
     text: [
@@ -127,7 +135,7 @@ export function convert(
   convertTo: string,
   targetPath: string,
   options?: unknown,
-  execFile: ExecFileFn = execFileOriginal,
+  execFile: ExecFileFn = execPandoc,
 ): Promise<string> {
   // set xelatex here
   const xelatex = ["pdf", "latex"];
