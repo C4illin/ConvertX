@@ -27,6 +27,7 @@ import { convert as convertLibjxl, properties as propertiesLibjxl } from "./libj
 import { convert as convertLibreOffice, properties as propertiesLibreOffice } from "./libreoffice";
 import { convert as convertMarkitdown, properties as propertiesMarkitdown } from "./markitdown";
 import { convert as convertMsgconvert, properties as propertiesMsgconvert } from "./msgconvert";
+import { convert as convertOnlyoffice, properties as propertiesOnlyoffice } from "./onlyoffice";
 import { convert as convertOxidocs, properties as propertiesOxidocs } from "./oxidocs";
 import { convert as convertPandoc, properties as propertiesPandoc } from "./pandoc";
 import { convert as convertPdftops, properties as propertiesPdftops } from "./pdftops";
@@ -108,6 +109,10 @@ const properties: Record<
   libreoffice: {
     properties: propertiesLibreOffice,
     converter: convertLibreOffice,
+  },
+  onlyoffice: {
+    properties: propertiesOnlyoffice,
+    converter: convertOnlyoffice,
   },
   oxidocs: {
     properties: propertiesOxidocs,
@@ -227,7 +232,7 @@ export async function handleConvert(
               }
               resolve(r);
             })
-            .catch((c) => reject(c));
+            .catch((c) => reject(c instanceof Error ? c : new Error(String(c))));
         }),
       );
     }

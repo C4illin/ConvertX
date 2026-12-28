@@ -14,7 +14,7 @@ let initializeDatabase: (db: Database) => void;
 let defaultDb: Database | undefined;
 await import("../../src/db/db").then((mod) => {
   initializeDatabase = mod.initializeDatabase;
-  defaultDb = mod.default as Database | undefined;
+  defaultDb = mod.default;
 });
 
 // Type-safe helpers for database query results

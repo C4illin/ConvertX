@@ -30,7 +30,7 @@ export async function convert(
   return new Promise((resolve, reject) => {
     execFile("pdftops", args, (error, stdout, stderr) => {
       if (error) {
-        reject(`error: ${error}`);
+        reject(error);
         return;
       }
 

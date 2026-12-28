@@ -3,6 +3,8 @@
   "entry": ["tests/**/*.test.ts"],
   "project": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.css", "tests/**/*.ts"],
   "exclude": ["binaries"],
+  "ignore": ["tests/integration/converters/inputs/**"],
+  "ignoreDependencies": ["eslint-plugin-better-tailwindcss"],
   "tailwind": {
     "entry": ["src/main.css"]
   }

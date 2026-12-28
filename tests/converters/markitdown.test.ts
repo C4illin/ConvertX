@@ -24,12 +24,13 @@ test("invokes markitdown with input and -o target path", async () => {
   expect(calls).toEqual([{ cmd: "markitdown", args: ["in/report.docx", "-o", "out/report.md"] }]);
 });
 
-test("prefixes rejections with the converter name", async () => {
-  const { execFile } = createMockExecFile({ error: new Error("boom") });
+test("rejects with the original error", async () => {
+  const error = new Error("boom");
+  const { execFile } = createMockExecFile({ error });
 
   await expect(
     convert("in/report.docx", "docx", "md", "out/report.md", undefined, execFile),
-  ).rejects.toBe("markitdown error: Error: boom");
+  ).rejects.toBe(error);
 });
 
 test("does not log output of a failed run", async () => {
@@ -41,7 +42,7 @@ test("does not log output of a failed run", async () => {
 
   await expect(
     convert("in/report.docx", "docx", "md", "out/report.md", undefined, execFile),
-  ).rejects.toMatch(/boom/);
+  ).rejects.toThrow(/boom/);
   expect(output.logs).toEqual([]);
   expect(output.errors).toEqual([]);
 });

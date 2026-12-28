@@ -31,11 +31,11 @@ await autoHead()(app);
 // through a handler context, the same way production code signs them.
 const signerApp = new Elysia()
   .use(userService)
-  .post("/__sign", ({ jwt, body }) => jwt.sign(body as Record<string, unknown>));
+  .post("/__sign", ({ jwt, body }) => jwt.sign(body as Parameters<typeof jwt.sign>[0]));
 
 const foreignSignerApp = new Elysia()
   .use(jwt({ name: "jwt", secret: randomUUID() }))
-  .post("/__sign", ({ jwt, body }) => jwt.sign(body as Record<string, unknown>));
+  .post("/__sign", ({ jwt, body }) => jwt.sign(body as Parameters<typeof jwt.sign>[0]));
 
 async function sign(
   payload: unknown,

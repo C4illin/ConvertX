@@ -1,7 +1,7 @@
-import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
+import { afterEach, beforeEach, expect, type Mock, spyOn, test } from "bun:test";
 
-let consoleLogSpy: ReturnType<typeof spyOn>;
-let consoleErrorSpy: ReturnType<typeof spyOn>;
+let consoleLogSpy: Mock<typeof console.log> | undefined;
+let consoleErrorSpy: Mock<typeof console.error> | undefined;
 let originalNodeEnv: string | undefined;
 
 beforeEach(() => {
@@ -11,7 +11,11 @@ beforeEach(() => {
 afterEach(() => {
   if (consoleLogSpy) consoleLogSpy.mockRestore();
   if (consoleErrorSpy) consoleErrorSpy.mockRestore();
-  process.env.NODE_ENV = originalNodeEnv;
+  if (originalNodeEnv === undefined) {
+    delete process.env.NODE_ENV;
+  } else {
+    process.env.NODE_ENV = originalNodeEnv;
+  }
 });
 
 test("prints system information and tool versions in production mode without errors", async () => {
@@ -39,7 +43,7 @@ test("prints system information and tool versions in production mode without err
   // ConvertX vX.X.X is the first call, OS is the second call.
   // Actually, because callbacks are async, we should just check if it matches the pattern or is OS string
   for (const call of consoleLogSpy.mock.calls) {
-    const msg = call[0];
+    const msg = call[0] as string;
 
     // Ignore the OS string which doesn't follow the pattern
     if (msg.includes("Linux") || msg.includes("Debian") || msg.includes("Ubuntu")) continue;

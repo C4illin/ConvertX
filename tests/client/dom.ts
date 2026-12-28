@@ -63,7 +63,7 @@ export function setupClient(html: string, url = "http://localhost/"): ClientEnv 
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const request = input instanceof Request ? input : undefined;
     fetchCalls.push({
-      url: String(request?.url ?? input),
+      url: input instanceof Request ? input.url : input instanceof URL ? input.href : input,
       method: request?.method ?? init?.method ?? "GET",
       body: request ? await request.clone().text() : ((init?.body as string | undefined) ?? null),
     });
