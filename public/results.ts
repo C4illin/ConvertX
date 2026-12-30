@@ -9,34 +9,34 @@ const webroot = document.querySelector<HTMLMetaElement>("meta[name='webroot']")!
 const jobId = window.location.pathname.split("/").pop();
 const main = document.querySelector("main")!;
 const api = edenFetch<App>(webroot);
-let progressElem = document.querySelector<HTMLProgressElement>("progress");
 
 // ── Progress polling ───────────────────────────────────────────────────────────
-function refreshData(): void {
-  // console.log("Refreshing data...", progressElem?.value, progressElem?.max);
-  if (progressElem && progressElem.value !== progressElem.max) {
-    api("/progress/:jobId", {
+function isConverting(): boolean {
+  const progress = main.querySelector<HTMLProgressElement>("progress");
+  return progress !== null && progress.value !== progress.max;
+}
+
+async function refreshData(): Promise<void> {
+  try {
+    const res = await api("/progress/:jobId", {
       method: "POST",
       params: { jobId: jobId ?? "" },
       headers: {},
       body: {},
-    })
-      .then((res) => {
-        if (res.error || typeof res.data !== "string") {
-          throw new Error(`POST /progress failed: ${res.status}`);
-        }
-        // SECURE: server-rendered HTML fragment from trusted /progress endpoint (no user input)
-        main.innerHTML = res.data;
-      })
-      .catch((err) => console.log(err));
-
-    setTimeout(refreshData, 1000);
+    });
+    if (res.error || typeof res.data !== "string") {
+      throw new Error(`POST /progress failed: ${res.status}`);
+    }
+    // SECURE: server-rendered HTML fragment from trusted /progress endpoint (no user input)
+    main.innerHTML = res.data;
+  } catch (err) {
+    console.log(err);
   }
 
-  progressElem = document.querySelector<HTMLProgressElement>("progress");
+  if (isConverting()) setTimeout(() => void refreshData(), 1000);
 }
 
-refreshData();
+if (isConverting()) void refreshData();
 
 // ── Download-all handler (delegated: the article is re-rendered while polling) ─
 document.addEventListener("click", (event) => {
