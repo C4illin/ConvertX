@@ -36,7 +36,7 @@
     "@elysiajs/html": "^1.4.2",
     "@elysiajs/jwt": "^1.4.2",
     "@elysiajs/static": "^1.4.10",
-    "@kitajs/html": "^4.2.13",
+    "@kitajs/html": "^5.0.0",
     "elysia": "1.4.34",
     "sanitize-filename": "^1.6.4"
   },
